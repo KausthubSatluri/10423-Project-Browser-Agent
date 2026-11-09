@@ -1,0 +1,6 @@
+# Requires Python 3.11 or 3.12 (setup_env.py checks this for you).
+# AgentLab provides GenericAgent (our baseline) and pulls in BrowserGym.
+agentlab==0.4.2
+browsergym-core==0.14.3
+browsergym-miniwob==0.14.3
+python-dotenv==1.2.4

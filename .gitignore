@@ -1,0 +1,14 @@
+# API keys
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Experiment outputs
+results/
+agentlab_results/
+
+# OS
+.DS_Store
