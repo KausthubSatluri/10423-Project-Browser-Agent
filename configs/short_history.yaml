@@ -1,0 +1,4 @@
+history_k: 3
+metadata:
+  ablation: retain the most recent K completed interaction steps
+

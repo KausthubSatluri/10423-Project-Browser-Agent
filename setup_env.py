@@ -53,6 +53,8 @@ def main():
         env_file.write_text(
             "# Fill in your own keys. Never commit .env.\n"
             "DEEPSEEK_API_KEY=\n"
+            "DEEPSEEK_BASE_URL=https://api.deepseek.com\n"
+            "DEEPSEEK_MODEL=deepseek-flash\n"
             "OPENROUTER_API_KEY=\n"
             "OPENAI_API_KEY=\n"
         )

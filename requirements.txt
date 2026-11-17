@@ -4,3 +4,7 @@ agentlab==0.4.2
 browsergym-core==0.14.3
 browsergym-miniwob==0.14.3
 python-dotenv==1.2.4
+# Direct dependencies used by this project (also currently pulled by AgentLab).
+openai==1.109.1
+PyYAML==6.0.3
+matplotlib==3.11.2

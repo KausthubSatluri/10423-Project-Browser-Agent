@@ -1,0 +1,35 @@
+prompt_token_budget: 40000
+max_steps: 10
+history_k: 3
+use_ax_tree: true
+use_html: false
+use_screenshot: false
+use_som: false
+full_history: true
+one_action_per_step: true
+model:
+  provider: deepseek
+  model: deepseek-flash
+  model_version: DeepSeek-V4.1-Flash-1017
+  base_url: https://api.deepseek.com
+  api_key_env: DEEPSEEK_API_KEY
+  temperature: 0.0
+  thinking: disabled
+  stream: false
+  timeout_seconds: 180
+  max_retries: 4
+  retry_initial_seconds: 2
+  retry_max_seconds: 30
+  max_total_tokens: 1000000
+  max_input_tokens: 40000
+  max_output_tokens: 2048
+  # Conservative peak/cache-miss rates as of 2026-11-15. Override through
+  # DEEPSEEK_*_PRICE_PER_MILLION and preserve the saved run config.
+  input_price_per_million: 0.30
+  cached_input_price_per_million: 0.006
+  output_price_per_million: 1.20
+metadata:
+  observation_claim: full accessibility tree, no HTML, no screenshot
+  pricing_snapshot_date: "2026-11-15"
+  pricing_basis: peak rate, cache miss unless API reports cached tokens
+

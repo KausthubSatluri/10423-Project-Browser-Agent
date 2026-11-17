@@ -1,0 +1,4 @@
+task_name,step_class
+# Optional manual task-level labels: step_class must be single-step or multi-step.
+# Unlabelled tasks are reported as unknown; the analyzer never guesses this label.
+
