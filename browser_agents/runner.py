@@ -86,6 +86,31 @@ def _sum_stat(steps: list[dict[str, Any]], *names: str) -> float:
     return sum(float(step.get("stats", {}).get(name, 0) or 0) for step in steps for name in names)
 
 
+def normalize_bboxes(raw_obs: dict[str, Any], device_pixel_ratio: float) -> dict[str, Any]:
+    """Convert element boxes from device pixels to CSS pixels.
+
+    Chromium's DOM snapshot reports layout bounds in device pixels, so on a
+    HiDPI display (e.g. a Retina Mac, devicePixelRatio=2) every AXTree
+    ``center`` would be twice what ``mouse_click`` expects and coordinate
+    clicks would miss. Dividing by the page's devicePixelRatio makes the
+    coordinates identical across machines. A no-op when the ratio is 1.
+    """
+    if not device_pixel_ratio or device_pixel_ratio == 1:
+        return raw_obs
+    for props in (raw_obs.get("extra_element_properties") or {}).values():
+        bbox = props.get("bbox") if isinstance(props, dict) else None
+        if bbox:
+            props["bbox"] = [value / device_pixel_ratio for value in bbox]
+    return raw_obs
+
+
+def _device_pixel_ratio(env: Any) -> float:
+    try:
+        return float(env.unwrapped.page.evaluate("window.devicePixelRatio") or 1.0)
+    except Exception:  # noqa: BLE001 - never fail an episode over this
+        return 1.0
+
+
 def run_episode(
     spec: EpisodeSpec,
     config: ExperimentConfig,
@@ -107,6 +132,7 @@ def run_episode(
     browser_errors = 0
 
     try:
+        device_pixel_ratio = 1.0
         agent = make_agent(config, benchmark=benchmark)
         agent.reset(seed=spec.seed)
         env_args = EnvArgs(
@@ -121,7 +147,8 @@ def run_episode(
             exp_dir=artifacts_dir,
         )
         raw_obs, reset_info = env.reset(seed=spec.seed)
-        obs = agent.obs_preprocessor(raw_obs)
+        device_pixel_ratio = _device_pixel_ratio(env)
+        obs = agent.obs_preprocessor(normalize_bboxes(raw_obs, device_pixel_ratio))
         terminated = truncated = False
 
         for step_index in range(config.max_steps):
@@ -146,7 +173,7 @@ def run_episode(
             else:
                 next_raw_obs, reward, terminated, truncated, env_info = env.step(action)
                 total_reward += float(reward)
-                next_obs = agent.obs_preprocessor(next_raw_obs)
+                next_obs = agent.obs_preprocessor(normalize_bboxes(next_raw_obs, device_pixel_ratio))
                 if next_obs.get("last_action_error"):
                     browser_errors += 1
 
@@ -238,6 +265,7 @@ def run_episode(
         "parser_failures": parser_failures,
         "browser_errors": browser_errors,
         "termination_reason": termination_reason,
+        "device_pixel_ratio": device_pixel_ratio,
         "error_type": error_type,
         "error_message": error_message,
         "harness_config": config.to_dict(),

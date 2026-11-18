@@ -22,7 +22,7 @@ from agentlab.llm.llm_utils import (
 from .actions import validate_action
 from .config import ExperimentConfig
 from .deepseek_backend import DeepSeekModelArgs
-from .observations import filter_interactive_axtree, prompt_reduction
+from .observations import clean_axtree, filter_interactive_axtree, prompt_reduction
 
 
 # AgentLab otherwise asks Hugging Face for unknown model tokenizers. DeepSeek's
@@ -153,9 +153,13 @@ class DeepSeekGenericAgent(GenericAgent):
     def obs_preprocessor(self, obs: dict) -> dict:
         processed = super().obs_preprocessor(obs)
         self.last_observation_stats = {}
-        if self.harness_config.has("reduced_page"):
+        if self.harness_config.has("reduced_page") or self.harness_config.has("clean_page"):
             original = processed["axtree_txt"]
-            reduced = filter_interactive_axtree(original)
+            reduced = original
+            if self.harness_config.has("reduced_page"):
+                reduced = filter_interactive_axtree(reduced)
+            if self.harness_config.has("clean_page"):
+                reduced = clean_axtree(reduced)
             processed["axtree_txt"] = reduced
             self.last_observation_stats = prompt_reduction(original, reduced)
         return processed

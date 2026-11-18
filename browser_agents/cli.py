@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser = sub.add_parser("inspect", help="validate and print configuration")
     inspect_parser.add_argument(
         "--variant",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
+        choices=["baseline", "reduced_page", "clean_page", "coordinates", "planning", "self_check", "short_history"],
         default="baseline",
     )
     inspect_parser.add_argument("--combine", type=_variants)
@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--variant",
         action="append",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
+        choices=["baseline", "reduced_page", "clean_page", "coordinates", "planning", "self_check", "short_history"],
         help="repeat to execute conditions sequentially",
     )
     run.add_argument(

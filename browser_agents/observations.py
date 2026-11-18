@@ -22,12 +22,43 @@ INTERACTIVE_ROLES = {
     "textbox",
     "treeitem",
 }
-_ROLE_RE = re.compile(r"\b(" + "|".join(sorted(INTERACTIVE_ROLES)) + r")\b", re.I)
-_CONTEXT_RE = re.compile(r"\b(label|legend|heading|StaticText|text)\b", re.I)
+_QUOTED_RE = re.compile(r"'(?:[^'\\]|\\.)*'")
+_NODE_RE = re.compile(r"^\s*(?:\[[^\]]*\]\s*)?(\w+)")
+# Node roles that carry text a person would read as a label or name for a control.
+CONTEXT_ROLES = {"label", "labeltext", "legend", "heading", "statictext", "text"}
 
 
 def _indent(line: str) -> int:
     return len(line) - len(line.lstrip())
+
+
+def _role(line: str) -> str:
+    """The node's role: the first word after the optional ``[bid]``."""
+    match = _NODE_RE.match(line)
+    return match.group(1).lower() if match else ""
+
+
+def _is_actionable(line: str) -> bool:
+    # Look only outside quoted names/values, so page text such as
+    # StaticText 'Click the button' is not mistaken for a control.
+    unquoted = _QUOTED_RE.sub("''", line)
+    return _role(line) in INTERACTIVE_ROLES or re.search(r"\bclickable\b", unquoted) is not None
+
+
+def _subtree_end(lines: list[str], index: int) -> int:
+    """Index one past the last descendant of ``lines[index]``."""
+    base = _indent(lines[index])
+    end = index + 1
+    while end < len(lines) and _indent(lines[end]) > base:
+        end += 1
+    return end
+
+
+def _keep_text_subtree(lines: list[str], index: int, keep: set[int]) -> None:
+    keep.add(index)
+    for child in range(index + 1, _subtree_end(lines, index)):
+        if _role(lines[child]) in CONTEXT_ROLES:
+            keep.add(child)
 
 
 def filter_interactive_axtree(axtree: str) -> str:
@@ -36,17 +67,18 @@ def filter_interactive_axtree(axtree: str) -> str:
     The input must already have been flattened with BrowserGym's
     ``filter_visible_only=True``. The reducer preserves actionable lines,
     ancestors needed to understand nesting, their direct text descendants, and
-    adjacent label-like siblings. Existing BrowserGym bids are never rewritten.
+    the nearest label-like sibling on each side (with that sibling's text).
+    Existing BrowserGym bids are never rewritten. If the page has no
+    actionable node at all, the input is returned unchanged rather than an
+    empty observation.
     """
     lines = axtree.splitlines()
     if not lines:
         return axtree
 
-    actionable = {
-        i
-        for i, line in enumerate(lines)
-        if _ROLE_RE.search(line) or "clickable" in line.lower()
-    }
+    actionable = {i for i, line in enumerate(lines) if _is_actionable(line)}
+    if not actionable:
+        return axtree
     keep = set(actionable)
 
     for index in actionable:
@@ -63,27 +95,82 @@ def filter_interactive_axtree(axtree: str) -> str:
                     break
 
         # Preserve direct textual descendants (accessible names/descriptions).
-        for child in range(index + 1, len(lines)):
-            child_indent = _indent(lines[child])
-            if child_indent <= current_indent:
-                break
-            if _CONTEXT_RE.search(lines[child]):
+        for child in range(index + 1, _subtree_end(lines, index)):
+            if _role(lines[child]) in CONTEXT_ROLES:
                 keep.add(child)
 
-        # Preserve nearby sibling labels. Stop at another actionable control.
-        for direction in (-1, 1):
-            cursor = index + direction
-            while 0 <= cursor < len(lines) and abs(cursor - index) <= 2:
-                other_indent = _indent(lines[cursor])
-                if other_indent < current_indent:
-                    break
-                if other_indent == current_indent and _CONTEXT_RE.search(lines[cursor]):
-                    keep.add(cursor)
-                if cursor in actionable:
-                    break
-                cursor += direction
+        # Preserve the nearest sibling on each side if it is label-like,
+        # together with its text. Siblings are counted as nodes, not lines,
+        # so a LabelText whose StaticText sits on deeper lines still counts.
+        previous = None
+        for cursor in range(index - 1, -1, -1):
+            indent = _indent(lines[cursor])
+            if indent < current_indent:
+                break
+            if indent == current_indent:
+                previous = cursor
+                break
+        following = _subtree_end(lines, index)
+        if following >= len(lines) or _indent(lines[following]) != current_indent:
+            following = None
+        for sibling in (previous, following):
+            if sibling is None or sibling in actionable:
+                continue
+            if _role(lines[sibling]) in CONTEXT_ROLES:
+                _keep_text_subtree(lines, sibling, keep)
 
     return "\n".join(line for i, line in enumerate(lines) if i in keep)
+
+
+_NAME_RE = re.compile(r"^\s*(?:\[[^\]]*\]\s*)?\w+\s+'((?:[^'\\]|\\.)*)'")
+_HAS_BID_RE = re.compile(r"^\s*\[[^\]]*\]")
+# Roles that only restate text already on their parent line.
+_REDUNDANT_ROLES = {"inlinetextbox", "linebreak"}
+
+
+def _name(line: str) -> str | None:
+    match = _NAME_RE.match(line)
+    return match.group(1) if match else None
+
+
+def clean_axtree(axtree: str) -> str:
+    """Remove redundant AXTree lines without removing any information.
+
+    Used by the ``clean_page`` variant. Every node that has a bid is kept, and
+    so is every StaticText with text of its own. Dropped lines are only:
+
+    * ``InlineTextBox`` and ``LineBreak`` nodes, which repeat their parent's
+      text split at layout line breaks;
+    * ``StaticText`` with an empty name;
+    * ``StaticText`` (without a bid) whose text equals its parent's name,
+      e.g. the ``StaticText 'Submit'`` under ``button 'Submit'``.
+
+    The input is otherwise unchanged: no visibility filtering, no new tags.
+    """
+    lines = axtree.splitlines()
+    kept: list[str] = []
+    # Stack of (indent, name) for the ancestors of the current line.
+    stack: list[tuple[int, str | None]] = []
+    for line in lines:
+        indent = _indent(line)
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        role = _role(line)
+        name = _name(line)
+        has_bid = _HAS_BID_RE.match(line) is not None
+        drop = False
+        if not has_bid:
+            if role in _REDUNDANT_ROLES:
+                drop = True
+            elif role == "statictext":
+                if not name or not name.strip():
+                    drop = True
+                elif stack and stack[-1][1] is not None and stack[-1][1].strip() == name.strip():
+                    drop = True
+        stack.append((indent, name))
+        if not drop:
+            kept.append(line)
+    return "\n".join(kept)
 
 
 def prompt_reduction(original: str, reduced: str) -> dict[str, float | int]:
