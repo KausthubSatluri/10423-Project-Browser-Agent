@@ -41,7 +41,8 @@ AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for M
 
 | Name | Only intended change |
 |---|---|
-| `reduced_page` | BrowserGym first removes hidden nodes, then a deterministic reducer retains interactive AXTree nodes, their bids, ancestors, direct accessible text, and nearby labels. Character and prompt-token savings are logged. |
+| `reduced_page` | Strict page display. BrowserGym first removes hidden nodes, then a deterministic reducer keeps only actionable AXTree nodes (by node role or BrowserGym's `clickable` tag), their bids, ancestors, direct text, and the nearest label-like sibling on each side (including `LabelText` and its text). Page text that is not attached to a control is removed. A page with no actionable node is passed through unchanged. Character and prompt-token savings are logged. |
+| `clean_page` | Page display without information loss. The full baseline AXTree (same BrowserGym flags, no visibility filter, no extra tags) minus redundant lines only: `InlineTextBox`/`LineBreak` nodes, empty `StaticText`, and `StaticText` that repeats its parent's name. Every node with a bid and all page text are kept. Savings are logged. |
 | `coordinates` | Replaces bid actions with BrowserGym's coordinate subset and adds real AXTree center coordinates and visibility/clickability tags. It remains text-only. |
 | `planning` | Makes one separately metered model call at episode start, stores the returned plan, and includes it in later GenericAgent action prompts. |
 | `self_check` | Makes a second separately metered call after every proposed action. The reviewer sees the goal, current observation, and proposal and must accept or return a validated replacement. |
@@ -184,6 +185,12 @@ browser_agents/
 configs/                  baseline and ablation configuration overlays
 tests/                    no-cost unit tests
 ```
+
+## Page-display checks without API calls
+
+`scripts/audit_reduced.py` resets every canonical task/seed pair in a real browser (no model calls) and compares the baseline, `reduced_page` and `clean_page` observations: token counts, controls removed, page text removed, and goal-quoted strings that disappear. `scripts/smoke_no_api.py` runs the real runner end to end with a stub model that always answers `noop()`, then runs the analyzer. Both point Playwright at a system Chrome; edit the path if yours differs.
+
+`scripts/run_midway.sh` runs the page-display and action experiments in stages (`check`, `smoke`, `subset`, `full`, `analyze`). Smoke and subset runs go to `results_smoke/` and `results_subset/` so they never mix into the full-run analysis.
 
 ## Before the first paid experiment
 

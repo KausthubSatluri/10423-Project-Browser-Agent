@@ -1,4 +1,4 @@
-"""No-API audit of the reduced_page observation on the canonical MiniWoB episodes.
+"""No-API audit of the reduced_page and clean_page observations on the canonical MiniWoB episodes.
 
 For each task/seed it resets the real environment once (no model calls), builds the
 baseline AXTree and the reduced_page AXTree with the repo's own flags and reducer,
@@ -39,7 +39,7 @@ from browsergym.experiments.loop import EnvArgs  # noqa: E402
 
 from browser_agents.agent import make_prompt_flags  # noqa: E402
 from browser_agents.config import ensure_miniwob_url, load_experiment_config  # noqa: E402
-from browser_agents.observations import filter_interactive_axtree  # noqa: E402
+from browser_agents.observations import clean_axtree, filter_interactive_axtree  # noqa: E402
 from browser_agents.runner import canonical_episode_specs  # noqa: E402
 
 ensure_miniwob_url()
@@ -90,6 +90,8 @@ with out.open("a") as fh:
             full = base_pre(raw)["axtree_txt"]
             vis = red_pre(raw)["axtree_txt"]
             red = filter_interactive_axtree(vis)
+            clean = clean_axtree(full)
+            full_texts = {t for t in re.findall(r"StaticText '([^']+)'", full) if t.strip()}
             goal = goal_text(raw)
             full_l, red_l = full.lower(), red.lower()
             terms = goal_terms(goal)
@@ -109,6 +111,10 @@ with out.open("a") as fh:
                 n_controls_full=len(full_ctrls),
                 full_axtree=full if len(full) < 20000 else full[:20000],
                 reduced_axtree=red,
+                tok_clean=len(enc.encode(clean)),
+                clean_missing_text=sorted(t for t in full_texts if t not in clean),
+                clean_lost_goal_terms=[t for t in terms if t.lower() in full_l and t.lower() not in clean.lower()],
+                clean_axtree=clean,
             )
         except Exception as e:  # noqa: BLE001
             rec["error"] = f"{type(e).__name__}: {e}"[:500]
