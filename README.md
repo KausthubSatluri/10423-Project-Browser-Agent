@@ -114,6 +114,20 @@ python -m browser_agents.cli run \
   --history-k 3 --limit-tasks 5 --seeds 5 --execute
 ```
 
+Preview all 31 non-empty combinations of the five ablations:
+
+```bash
+python -m browser_agents.cli run \
+  --all-combinations \
+  --limit-tasks 5 --seeds 5
+```
+
+Add `--include-baseline` to include the no-ablation reference condition, making
+32 conditions. Add `--execute` only after inspecting the dry-run episode count.
+For the full benchmark, 31 combinations require 19,375 episodes; including the
+baseline requires 20,000 episodes. Conditions run sequentially, while
+`--concurrency` controls parallel episodes within each condition.
+
 Concurrency defaults to one. Increase it deliberately with `--concurrency N`. To resume without duplicating task/seed records, supply the original ID and `--resume`:
 
 ```bash

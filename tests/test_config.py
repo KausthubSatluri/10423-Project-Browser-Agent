@@ -5,6 +5,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from browser_agents.config import load_experiment_config
+from browser_agents.cli import all_variant_combinations
 
 
 class ConfigTests(unittest.TestCase):
@@ -27,6 +28,16 @@ class ConfigTests(unittest.TestCase):
         )
         self.assertEqual(config.variants, ["reduced_page", "short_history"])
         self.assertEqual(config.history_k, 3)
+
+    def test_all_ablation_combinations(self):
+        combinations = all_variant_combinations()
+        self.assertEqual(len(combinations), 31)
+        self.assertEqual(len({tuple(combo) for combo in combinations}), 31)
+        self.assertEqual([len(combo) for combo in combinations].count(1), 5)
+        self.assertEqual([len(combo) for combo in combinations].count(2), 10)
+        self.assertEqual([len(combo) for combo in combinations].count(3), 10)
+        self.assertEqual([len(combo) for combo in combinations].count(4), 5)
+        self.assertEqual([len(combo) for combo in combinations].count(5), 1)
 
 
 if __name__ == "__main__":

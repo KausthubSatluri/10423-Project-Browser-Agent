@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 from collections import Counter
 import importlib.metadata
+import itertools
 import json
 from pathlib import Path
 
@@ -11,8 +12,26 @@ from .logging_utils import read_jsonl
 from .runner import canonical_episode_specs, dry_run_summary, run_experiment
 
 
+ABLATION_VARIANTS = (
+    "reduced_page",
+    "coordinates",
+    "planning",
+    "self_check",
+    "short_history",
+)
+
+
 def _variants(value: str) -> list[str]:
     return [item.strip() for item in value.split(",") if item.strip()]
+
+
+def all_variant_combinations() -> list[list[str]]:
+    """Return all 31 non-empty subsets in stable size/name order."""
+    return [
+        list(combo)
+        for size in range(1, len(ABLATION_VARIANTS) + 1)
+        for combo in itertools.combinations(ABLATION_VARIANTS, size)
+    ]
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -41,6 +60,16 @@ def build_parser() -> argparse.ArgumentParser:
         "--combine",
         type=_variants,
         help="comma-separated variants to combine in one condition",
+    )
+    run.add_argument(
+        "--all-combinations",
+        action="store_true",
+        help="run all 31 non-empty combinations of the five ablations",
+    )
+    run.add_argument(
+        "--include-baseline",
+        action="store_true",
+        help="with --all-combinations, also run the no-ablation baseline",
     )
     run.add_argument("--task")
     run.add_argument("--seed", type=int)
@@ -97,8 +126,15 @@ def command_inspect(args) -> int:
 
 
 def command_run(args) -> int:
-    if args.combine and args.variant:
-        raise ValueError("Use either repeated --variant or --combine, not both")
+    selection_modes = sum(
+        [bool(args.variant), bool(args.combine), bool(args.all_combinations)]
+    )
+    if selection_modes > 1:
+        raise ValueError(
+            "Use only one of repeated --variant, --combine, or --all-combinations"
+        )
+    if args.include_baseline and not args.all_combinations:
+        raise ValueError("--include-baseline is only valid with --all-combinations")
     if args.task and args.limit_tasks:
         raise ValueError("Use either --task or --limit-tasks")
     if args.concurrency < 1:
@@ -113,7 +149,15 @@ def command_run(args) -> int:
         limit_tasks=args.limit_tasks,
         full=args.full,
     )
-    if args.combine:
+    if args.all_combinations:
+        configs = []
+        if args.include_baseline:
+            configs.append(_config_for("baseline"))
+        configs.extend(
+            _config_for("combined", combination)
+            for combination in all_variant_combinations()
+        )
+    elif args.combine:
         configs = [_config_for("combined", args.combine)]
     else:
         configs = [_config_for(name) for name in (args.variant or ["baseline"])]
@@ -125,15 +169,37 @@ def command_run(args) -> int:
         config.validate(require_key=False)
 
     if not args.execute:
-        print(
-            json.dumps(
-                [dry_run_summary(config, specs) for config in configs],
-                indent=2,
-                sort_keys=True,
+        if args.all_combinations:
+            print(
+                json.dumps(
+                    {
+                        "condition_count": len(configs),
+                        "conditions": [config.name for config in configs],
+                        "episodes_per_condition": len(specs),
+                        "total_episodes": len(configs) * len(specs),
+                        "tasks_per_condition": len({spec.task for spec in specs}),
+                        "paid_calls_will_run": False,
+                    },
+                    indent=2,
+                    sort_keys=True,
+                )
             )
-        )
+        else:
+            print(
+                json.dumps(
+                    [dry_run_summary(config, specs) for config in configs],
+                    indent=2,
+                    sort_keys=True,
+                )
+            )
         print("Dry run only. Add --execute to authorize paid DeepSeek calls.")
         return 0
+
+    if args.all_combinations:
+        print(
+            f"Executing {len(configs)} conditions × {len(specs)} episodes "
+            f"= {len(configs) * len(specs)} paid episodes."
+        )
 
     had_errors = False
     for config in configs:
