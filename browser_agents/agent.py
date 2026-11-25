@@ -5,12 +5,14 @@ from dataclasses import asdict
 from typing import Any
 
 from bgym import HighLevelActionSetArgs
+from browsergym.experiments.agent import AgentInfo
 
 from agentlab.agents import dynamic_prompting as dp
 from agentlab.agents.generic_agent.generic_agent import GenericAgent
-from agentlab.agents.generic_agent.generic_agent_prompt import GenericPromptFlags
+from agentlab.agents.generic_agent.generic_agent_prompt import GenericPromptFlags, MainPrompt
 from agentlab.llm import tracking
 from agentlab.llm.llm_utils import (
+    AIMessage,
     Discussion,
     HumanMessage,
     ParseError,
@@ -23,6 +25,12 @@ from .actions import validate_action
 from .config import ExperimentConfig
 from .deepseek_backend import DeepSeekModelArgs
 from .observations import filter_interactive_axtree, prompt_reduction
+from .tools import (
+    NATIVE_TOOLS_SYSTEM_SUFFIX,
+    build_tools,
+    describe_tool_calls,
+    tool_call_to_action,
+)
 
 
 # AgentLab otherwise asks Hugging Face for unknown model tokenizers. DeepSeek's
@@ -75,6 +83,13 @@ def _goal_text(goal_object: Any) -> str:
 
 
 def make_prompt_flags(config: ExperimentConfig) -> GenericPromptFlags:
+    if config.has("leaderboard"):
+        # AgentLab's standard text-model preset, unmodified.
+        from agentlab.agents.generic_agent.agent_configs import FLAGS_GPT_4o
+
+        flags = copy.deepcopy(FLAGS_GPT_4o)
+        flags.max_prompt_tokens = config.prompt_token_budget
+        return flags
     coordinate_mode = config.has("coordinates")
     reduced = config.has("reduced_page")
     action_args = HighLevelActionSetArgs(
@@ -118,7 +133,8 @@ def make_prompt_flags(config: ExperimentConfig) -> GenericPromptFlags:
         use_criticise=False,
         use_thinking=True,
         use_memory=False,
-        use_concrete_example=True,
+        # native_tools replaces the text answer format, so its example goes too.
+        use_concrete_example=config.use_concrete_example and not config.has("native_tools"),
         use_abstract_example=False,
         use_hints=True,
         max_prompt_tokens=config.prompt_token_budget,
@@ -136,6 +152,18 @@ def apply_benchmark_without_html(flags: GenericPromptFlags, benchmark) -> None:
     flags.obs.use_som = False
 
 
+def apply_benchmark_as_agentlab(flags: GenericPromptFlags, benchmark) -> None:
+    """Exactly what AgentLab's GenericAgentArgs.set_benchmark() does (demo mode off)."""
+    if benchmark.name.startswith("miniwob"):
+        flags.obs.use_html = True
+    flags.obs.use_tabs = benchmark.is_multi_tab
+    flags.action.action_set = copy.deepcopy(benchmark.high_level_action_set_args)
+    if flags.action.multi_actions is not None:
+        flags.action.action_set.multiaction = flags.action.multi_actions
+    if flags.action.is_strict is not None:
+        flags.action.action_set.strict = flags.action.is_strict
+
+
 class DeepSeekGenericAgent(GenericAgent):
     """GenericAgent with controlled, composable harness variations."""
 
@@ -149,6 +177,7 @@ class DeepSeekGenericAgent(GenericAgent):
         )
         self._base_extra_instructions = self.flags.extra_instructions
         self.last_observation_stats: dict[str, Any] = {}
+        self.tools = build_tools(self.action_set) if config.has("native_tools") else None
 
     def obs_preprocessor(self, obs: dict) -> dict:
         processed = super().obs_preprocessor(obs)
@@ -256,7 +285,10 @@ class DeepSeekGenericAgent(GenericAgent):
                 x for x in [self._base_extra_instructions, plan_instruction] if x
             )
 
-        proposed, info = super().get_action(obs)
+        if self.harness_config.has("native_tools"):
+            proposed, info = self._get_action_native(obs)
+        else:
+            proposed, info = super().get_action(obs)
         info["stats"].update(planning_stats)
         info["stats"].update(self.last_observation_stats)
         if info.extra_info is None:
@@ -280,6 +312,100 @@ class DeepSeekGenericAgent(GenericAgent):
             extra["final_action"] = final
         return final, info
 
+    def _get_action_native(self, obs):
+        """GenericAgent.get_action with native tool calling instead of <action> text.
+
+        The human prompt is GenericAgent's own MainPrompt (same goal, page,
+        history, errors and hints) with only the action-list section hidden.
+        """
+        with tracking.set_tracker() as tracker:
+            action, info = self._native_step(obs)
+        info["stats"].update(tracker.stats)
+        return action, info
+
+    def _native_step(self, obs):
+        self.obs_history.append(obs)
+        main_prompt = MainPrompt(
+            action_set=self.action_set,
+            obs_history=self.obs_history,
+            actions=self.actions,
+            memories=self.memories,
+            thoughts=self.thoughts,
+            previous_plan=self.plan,
+            step=self.plan_step,
+            flags=self.flags,
+        )
+        # The actions are offered as tools, so drop their text description.
+        main_prompt.action_prompt = dp.PromptElement(visible=False)
+
+        max_prompt_tokens, max_trunc_itr = self._get_maxes()
+        system_prompt = SystemMessage(dp.SystemPrompt().prompt + NATIVE_TOOLS_SYSTEM_SUFFIX)
+        human_prompt = dp.fit_tokens(
+            shrinkable=main_prompt,
+            max_prompt_tokens=max_prompt_tokens,
+            model_name=self.chat_model_args.model_name,
+            max_iterations=max_trunc_itr,
+            additional_prompts=system_prompt,
+        )
+        chat_messages = Discussion([system_prompt, human_prompt])
+
+        action = think = None
+        tool_calls_log: list[list[dict[str, str]]] = []
+        tool_errors: list[str] = []
+        attempts = 0
+        for _ in range(self.max_retry):
+            attempts += 1
+            api_messages = [
+                {"role": m["role"], "content": str(m)} for m in chat_messages.messages
+            ]
+            reply = self.chat_llm.call_with_tools(api_messages, self.tools)
+            calls, content = reply["tool_calls"], reply["content"].strip()
+            tool_calls_log.append(
+                [{"name": c.function.name, "arguments": c.function.arguments} for c in calls]
+            )
+            chat_messages.append(
+                AIMessage("\n".join(x for x in [content, describe_tool_calls(calls)] if x))
+            )
+            try:
+                if len(calls) != 1:
+                    raise ValueError(f"Call exactly one tool; you called {len(calls)}.")
+                action = tool_call_to_action(
+                    calls[0].function.name,
+                    calls[0].function.arguments,
+                    self.action_set,
+                    coordinate_mode=self.harness_config.has("coordinates"),
+                )
+                # "" rather than None, so history never shows the word "None".
+                think = content
+                break
+            except ValueError as exc:
+                tool_errors.append(str(exc))
+                chat_messages.append(
+                    HumanMessage(
+                        f"{exc} Answer again: one or two sentences, then exactly one tool call."
+                    )
+                )
+
+        stats = self.chat_llm.get_stats()
+        stats["n_retry"] = attempts - 1 if action is not None else self.max_retry
+        stats["busted_retry"] = int(action is None)
+
+        self.actions.append(action)
+        self.memories.append(None)
+        self.thoughts.append(think)
+
+        info = AgentInfo(
+            think=think,
+            chat_messages=chat_messages,
+            stats=stats,
+            extra_info={
+                "chat_model_args": asdict(self.chat_model_args),
+                "tool_calls": tool_calls_log,
+                "tool_errors": tool_errors,
+            },
+        )
+        return action, info
+
     def reset(self, seed=None):
         super().reset(seed=seed)
         if hasattr(self, "flags"):
@@ -290,6 +416,9 @@ class DeepSeekGenericAgent(GenericAgent):
 def make_agent(config: ExperimentConfig, benchmark=None) -> DeepSeekGenericAgent:
     flags = make_prompt_flags(config)
     if benchmark is not None:
-        apply_benchmark_without_html(flags, benchmark)
+        if config.has("leaderboard"):
+            apply_benchmark_as_agentlab(flags, benchmark)
+        else:
+            apply_benchmark_without_html(flags, benchmark)
     return DeepSeekGenericAgent(config=config, flags=copy.deepcopy(flags))
 
