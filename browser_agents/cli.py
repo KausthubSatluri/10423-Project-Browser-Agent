@@ -59,6 +59,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="drop the 'Concrete Example' section from every prompt (saved under <name>+no_example)",
     )
+    run.add_argument(
+        "--think-history",
+        action="store_true",
+        help="show the model's past reasoning in the history (saved under <name>+think_history)",
+    )
     run.add_argument("--concurrency", type=int, default=1)
     run.add_argument("--results-dir", type=Path, default=PROJECT_ROOT / "results")
     run.add_argument("--run-id")
@@ -140,6 +145,9 @@ def command_run(args) -> int:
         if args.no_example:
             config.use_concrete_example = False
             config.name += "+no_example"
+        if args.think_history:
+            config.use_think_history = True
+            config.name += "+think_history"
         config.validate(require_key=False)
 
     if not args.execute:

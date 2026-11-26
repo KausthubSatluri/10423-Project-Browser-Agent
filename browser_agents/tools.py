@@ -23,6 +23,11 @@ NATIVE_TOOLS_SYSTEM_SUFFIX = (
     "page and why you are choosing your next action. Then call exactly one tool."
 )
 
+NATIVE_TOOLS_ACTION_NOTE = (
+    "Each action below is available as a tool with the same name and arguments. "
+    "Call it as a tool; do not write it as text.\n\n"
+)
+
 
 def _action_function(name: str):
     func = getattr(browsergym_functions, name, None)

@@ -116,7 +116,9 @@ class NativeAgentTests(unittest.TestCase):
         messages, tools = fake.calls[0]
         prompt = messages[1]["content"]
         self.assertIn("Click Submit", prompt)
-        self.assertNotIn("# Action space", prompt)
+        # The action section stays (descriptions + examples), worded for tools.
+        self.assertIn("# Action space:\nEach action below is available as a tool", prompt)
+        self.assertIn("Examples:", prompt)
         self.assertNotIn("# Concrete Example", prompt)
         self.assertIn("call exactly one tool", messages[0]["content"])
         self.assertEqual(len(tools), 12)

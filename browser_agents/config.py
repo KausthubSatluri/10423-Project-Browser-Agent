@@ -91,6 +91,9 @@ class ExperimentConfig:
     full_history: bool = True
     one_action_per_step: bool = True
     use_concrete_example: bool = True
+    # Only consulted by the leaderboard preset (its default is False); the
+    # other conditions already show past reasoning.
+    use_think_history: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def has(self, variant: str) -> bool:
@@ -106,8 +109,10 @@ class ExperimentConfig:
                 "those calls still read <action> text."
             )
         leaderboard = "leaderboard" in self.variants
-        if leaderboard and len(self.variants) > 1:
-            raise ValueError("leaderboard is a standalone replication setup; run it on its own.")
+        if leaderboard and set(self.variants) - {"leaderboard", "native_tools"}:
+            raise ValueError(
+                "leaderboard is a standalone replication setup; it can only be paired with native_tools."
+            )
         if not self.use_ax_tree:
             raise ValueError("All current conditions require the accessibility tree.")
         if self.use_html and not leaderboard:

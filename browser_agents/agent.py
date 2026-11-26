@@ -26,6 +26,7 @@ from .config import ExperimentConfig
 from .deepseek_backend import DeepSeekModelArgs
 from .observations import filter_interactive_axtree, prompt_reduction
 from .tools import (
+    NATIVE_TOOLS_ACTION_NOTE,
     NATIVE_TOOLS_SYSTEM_SUFFIX,
     build_tools,
     describe_tool_calls,
@@ -89,6 +90,12 @@ def make_prompt_flags(config: ExperimentConfig) -> GenericPromptFlags:
 
         flags = copy.deepcopy(FLAGS_GPT_4o)
         flags.max_prompt_tokens = config.prompt_token_budget
+        if config.use_think_history:
+            flags.obs.use_think_history = True
+        if config.has("native_tools"):
+            # Both examples show the <action> text format, which tools replace.
+            flags.use_concrete_example = False
+            flags.use_abstract_example = False
         return flags
     coordinate_mode = config.has("coordinates")
     reduced = config.has("reduced_page")
@@ -335,8 +342,12 @@ class DeepSeekGenericAgent(GenericAgent):
             step=self.plan_step,
             flags=self.flags,
         )
-        # The actions are offered as tools, so drop their text description.
-        main_prompt.action_prompt = dp.PromptElement(visible=False)
+        # Keep AgentLab's action section (descriptions, examples, Mac note) and
+        # say the actions are called as tools. The <action>-tag examples stay off.
+        action_section = main_prompt.action_prompt._prompt
+        main_prompt.action_prompt._prompt = action_section.replace(
+            "# Action space:\n", "# Action space:\n" + NATIVE_TOOLS_ACTION_NOTE, 1
+        )
 
         max_prompt_tokens, max_trunc_itr = self._get_maxes()
         system_prompt = SystemMessage(dp.SystemPrompt().prompt + NATIVE_TOOLS_SYSTEM_SUFFIX)
