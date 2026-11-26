@@ -166,6 +166,8 @@ def run_episode(
                 "proposed_action": proposed,
                 "final_action": final,
                 "review_accepted": extra.get("review_accepted"),
+                "tool_calls": extra.get("tool_calls"),
+                "tool_errors": extra.get("tool_errors"),
                 "reward": reward,
                 "terminated": terminated,
                 "truncated": truncated,
@@ -310,6 +312,12 @@ def run_experiment(
         "canonical_pairs": [to_jsonable(spec) for spec in specs],
         "reproducibility": reproducibility_metadata(PROJECT_ROOT, PROJECT_ROOT / "miniwob"),
     }
+    if config.has("native_tools"):
+        from .agent import make_prompt_flags
+        from .tools import build_tools
+
+        action_set = make_prompt_flags(config).action.action_set.make_action_set()
+        metadata["tools"] = build_tools(action_set)
     (run_dir / "run_config.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8"
     )

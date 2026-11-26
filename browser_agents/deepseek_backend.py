@@ -100,8 +100,9 @@ class DeepSeekChatModel(AbstractChatModel):
         output_price_per_million: float = 1.20,
         client_factory: Callable[..., Any] | None = None,
     ):
-        if thinking != "disabled":
-            raise ValueError("DeepSeek thinking must be explicitly disabled")
+        if thinking not in ("disabled", "enabled"):
+            raise ValueError("thinking must be 'disabled' or 'enabled'")
+        self.thinking = thinking
         if not api_key:
             raise ValueError("DEEPSEEK_API_KEY is not set")
         self.model_name = model_name
@@ -145,6 +146,28 @@ class DeepSeekChatModel(AbstractChatModel):
     def __call__(self, messages: list[dict], n_samples: int = 1, temperature=None) -> dict:
         if n_samples != 1:
             raise ValueError("The baseline only supports one completion per decision")
+        response = self._create(messages, temperature=temperature)
+        content = response.choices[0].message.content
+        if not content:
+            raise ValueError("DeepSeek response had empty content")
+        return AIMessage(content)
+
+    def call_with_tools(self, messages: list[dict], tools: list[dict]) -> dict[str, Any]:
+        """One native tool-calling request; returns the reply text and tool calls.
+
+        Uses tool_choice="auto": with "required", DeepSeek returns the call but no
+        reasoning text (checked 2026-11-24), and "required" is rejected in thinking
+        mode. The agent retries any reply that has no tool call.
+        """
+        response = self._create(messages, tools=tools, tool_choice="auto")
+        message = response.choices[0].message
+        return {
+            "content": message.content or "",
+            "tool_calls": list(getattr(message, "tool_calls", None) or []),
+        }
+
+    def _create(self, messages: list[dict], temperature=None, **extra: Any):
+        """Send one request with bounded retries, then record usage and cost."""
         request_temperature = self.temperature if temperature is None else temperature
         started = time.perf_counter()
         response = None
@@ -157,7 +180,8 @@ class DeepSeekChatModel(AbstractChatModel):
                     temperature=request_temperature,
                     max_tokens=self.max_tokens,
                     stream=False,
-                    extra_body={"thinking": {"type": "disabled"}},
+                    extra_body={"thinking": {"type": self.thinking}},
+                    **extra,
                 )
                 break
             except self.RETRIABLE as exc:
@@ -206,11 +230,7 @@ class DeepSeekChatModel(AbstractChatModel):
             tracking.TRACKER.instance, tracking.LLMTracker
         ):
             tracking.TRACKER.instance(input_tokens, output_tokens, cost)
-
-        content = response.choices[0].message.content
-        if not content:
-            raise ValueError("DeepSeek response had empty content")
-        return AIMessage(content)
+        return response
 
     def get_stats(self) -> dict[str, Any]:
         return dict(self.last_stats)

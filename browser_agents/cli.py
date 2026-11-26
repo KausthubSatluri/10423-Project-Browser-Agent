@@ -25,7 +25,7 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser = sub.add_parser("inspect", help="validate and print configuration")
     inspect_parser.add_argument(
         "--variant",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
+        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history", "native_tools", "leaderboard"],
         default="baseline",
     )
     inspect_parser.add_argument("--combine", type=_variants)
@@ -34,7 +34,7 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--variant",
         action="append",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
+        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history", "native_tools", "leaderboard"],
         help="repeat to execute conditions sequentially",
     )
     run.add_argument(
@@ -49,6 +49,21 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--full", action="store_true")
     run.add_argument("--max-steps", type=int)
     run.add_argument("--history-k", type=int)
+    run.add_argument(
+        "--thinking",
+        action="store_true",
+        help="enable DeepSeek thinking mode (results saved under <name>+thinking)",
+    )
+    run.add_argument(
+        "--no-example",
+        action="store_true",
+        help="drop the 'Concrete Example' section from every prompt (saved under <name>+no_example)",
+    )
+    run.add_argument(
+        "--think-history",
+        action="store_true",
+        help="show the model's past reasoning in the history (saved under <name>+think_history)",
+    )
     run.add_argument("--concurrency", type=int, default=1)
     run.add_argument("--results-dir", type=Path, default=PROJECT_ROOT / "results")
     run.add_argument("--run-id")
@@ -122,6 +137,17 @@ def command_run(args) -> int:
             config.max_steps = args.max_steps
         if args.history_k is not None:
             config.history_k = args.history_k
+        if args.thinking:
+            config.model.thinking = "enabled"
+            # Thinking text counts toward max_tokens; 2048 would cut it off.
+            config.model.max_output_tokens = 16_384
+            config.name += "+thinking"
+        if args.no_example:
+            config.use_concrete_example = False
+            config.name += "+no_example"
+        if args.think_history:
+            config.use_think_history = True
+            config.name += "+think_history"
         config.validate(require_key=False)
 
     if not args.execute:

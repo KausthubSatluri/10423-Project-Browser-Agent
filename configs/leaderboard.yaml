@@ -1,0 +1,10 @@
+# Replicates the BrowserGym leaderboard GenericAgent environment for a text-only
+# model on MiniWoB: AgentLab's FLAGS_GPT_4o preset plus GenericAgentArgs.set_benchmark()
+# (pruned HTML on, the benchmark's official miniwob_all action set), no screenshots.
+use_html: true
+metadata:
+  observation_claim: AXTree + pruned HTML (AgentLab FLAGS_GPT_4o preset), no screenshot
+  action_claim: BrowserGym official miniwob_all action set
+model:
+  # AgentLab's own config for openrouter/openai/gpt-oss-120b uses temperature 0.1.
+  temperature: 0.1
