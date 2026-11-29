@@ -94,6 +94,12 @@ class ExperimentConfig:
     # Only consulted by the leaderboard preset (its default is False); the
     # other conditions already show past reasoning.
     use_think_history: bool = False
+    # Tell the model when its actions leave the page text unchanged:
+    # "off", "history" (a note under each such action in the history) or
+    # "prominent" (a counted note under the goal, before the page).
+    change_note: str = "off"
+    # Show the selected text and scroll positions, which the HTML and AXTree omit.
+    show_page_state: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def has(self, variant: str) -> bool:
@@ -121,6 +127,8 @@ class ExperimentConfig:
             )
         if self.use_screenshot or self.use_som:
             raise ValueError("The text-only experiments must not enable screenshots or SoM.")
+        if self.change_note not in ("off", "history", "prominent"):
+            raise ValueError("change_note must be 'off', 'history' or 'prominent'")
         if self.history_k < 1:
             raise ValueError("history_k must be at least 1")
         if self.max_steps < 1:

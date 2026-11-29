@@ -64,6 +64,25 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="show the model's past reasoning in the history (saved under <name>+think_history)",
     )
+    run.add_argument(
+        "--change-note",
+        nargs="?",
+        const="history",
+        choices=["history", "prominent"],
+        help=(
+            "tell the model when actions leave the page text unchanged: 'history' (default) "
+            "notes each one in the history (saved under <name>+change_note); 'prominent' "
+            "puts a counted note under the goal (saved under <name>+change_note_prominent)"
+        ),
+    )
+    run.add_argument(
+        "--page-state",
+        action="store_true",
+        help=(
+            "show the selected text and scroll positions, which the HTML and AXTree "
+            "leave out (saved under <name>+page_state)"
+        ),
+    )
     run.add_argument("--concurrency", type=int, default=1)
     run.add_argument("--results-dir", type=Path, default=PROJECT_ROOT / "results")
     run.add_argument("--run-id")
@@ -148,6 +167,12 @@ def command_run(args) -> int:
         if args.think_history:
             config.use_think_history = True
             config.name += "+think_history"
+        if args.change_note:
+            config.change_note = args.change_note
+            config.name += "+change_note" if args.change_note == "history" else "+change_note_prominent"
+        if args.page_state:
+            config.show_page_state = True
+            config.name += "+page_state"
         config.validate(require_key=False)
 
     if not args.execute:

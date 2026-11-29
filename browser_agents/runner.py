@@ -23,6 +23,7 @@ from .logging_utils import (
     to_jsonable,
     write_csv,
 )
+from .page_state import read_page_state
 
 
 @dataclass(frozen=True)
@@ -121,6 +122,8 @@ def run_episode(
             exp_dir=artifacts_dir,
         )
         raw_obs, reset_info = env.reset(seed=spec.seed)
+        if config.show_page_state:
+            raw_obs["page_state"] = read_page_state(env.unwrapped.page)
         obs = agent.obs_preprocessor(raw_obs)
         terminated = truncated = False
 
@@ -146,6 +149,8 @@ def run_episode(
             else:
                 next_raw_obs, reward, terminated, truncated, env_info = env.step(action)
                 total_reward += float(reward)
+                if config.show_page_state:
+                    next_raw_obs["page_state"] = read_page_state(env.unwrapped.page)
                 next_obs = agent.obs_preprocessor(next_raw_obs)
                 if next_obs.get("last_action_error"):
                     browser_errors += 1
@@ -172,6 +177,11 @@ def run_episode(
                 "terminated": terminated,
                 "truncated": truncated,
                 "browser_error": next_obs.get("last_action_error", ""),
+                # Whether this action left the page text unchanged (None if no action ran).
+                "page_unchanged": next_obs.get("page_unchanged") if action is not None else None,
+                "change_note": extra.get("change_note"),
+                # Page state after this action (None unless --page-state is on).
+                "page_state": next_obs.get("page_state"),
                 "task_info": env_info.get("task_info", {}),
                 "model_calls": model_calls,
                 "stats": stats,
