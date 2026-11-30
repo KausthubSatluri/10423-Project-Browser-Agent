@@ -323,7 +323,7 @@ class DeepSeekGenericAgent(GenericAgent):
                     coordinate_mode=self.harness_config.has("coordinates"),
                 )
                 return parsed
-            except (ValueError, TypeError) as exc:
+            except (ValueError, TypeError, NameError) as exc:
                 raise ParseError(str(exc)) from exc
 
         with tracking.set_tracker("review") as tracker:

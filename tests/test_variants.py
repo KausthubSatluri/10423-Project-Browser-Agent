@@ -62,6 +62,22 @@ class VariantTests(unittest.TestCase):
         self.assertFalse(info["extra_info"]["review_accepted"])
         self.assertEqual(agent.actions[-1], "click('b1')")
 
+    def test_self_check_retries_an_unknown_action(self):
+        agent, fake = make_test_agent(
+            "self_check",
+            [
+                "<think>click it</think><action>click('b1')</action>",
+                "<decision>revise</decision><action>mouse_drag(1, 2)</action>",
+                "<decision>accept</decision><action>click('b1')</action>",
+            ],
+        )
+
+        action, info = agent.get_action(observation())
+
+        self.assertEqual(action, "click('b1')")
+        self.assertEqual(len(fake.calls), 3)
+        self.assertEqual(info["stats"]["review_parser_failures"], 1)
+
     def test_history_truncation(self):
         agent, _ = make_test_agent("short_history", [])
         agent.obs_history = [{"i": i} for i in range(6)]
