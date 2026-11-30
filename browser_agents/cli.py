@@ -5,6 +5,7 @@ from collections import Counter
 import importlib.metadata
 import json
 from pathlib import Path
+import random
 
 from .config import CONFIG_DIR, PROJECT_ROOT, load_experiment_config
 from .logging_utils import read_jsonl
@@ -47,6 +48,12 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--limit-tasks", type=int)
     run.add_argument("--seeds", type=int, default=5)
     run.add_argument("--full", action="store_true")
+    run.add_argument(
+        "--sample",
+        type=int,
+        help="run N episodes drawn at random from the canonical full set (fixed by --sample-seed)",
+    )
+    run.add_argument("--sample-seed", type=int, default=0)
     run.add_argument("--max-steps", type=int)
     run.add_argument("--history-k", type=int)
     run.add_argument(
@@ -139,14 +146,22 @@ def command_run(args) -> int:
         raise ValueError("--concurrency must be at least 1")
     if args.seeds < 1:
         raise ValueError("--seeds must be at least 1")
+    if args.sample is not None and (args.task or args.limit_tasks or args.seed is not None):
+        raise ValueError("--sample draws from the full set; do not combine it with --task, --seed or --limit-tasks")
 
     specs, benchmark = canonical_episode_specs(
         seeds=args.seeds,
         task=args.task,
         seed=args.seed,
         limit_tasks=args.limit_tasks,
-        full=args.full,
+        full=args.full or args.sample is not None,
     )
+    if args.sample is not None:
+        if not 1 <= args.sample <= len(specs):
+            raise ValueError(f"--sample must be between 1 and {len(specs)}")
+        chosen = set(random.Random(args.sample_seed).sample(range(len(specs)), args.sample))
+        # Keep canonical order so runs line up with full-run results.
+        specs = [spec for index, spec in enumerate(specs) if index in chosen]
     if args.combine:
         configs = [_config_for("combined", args.combine)]
     else:
