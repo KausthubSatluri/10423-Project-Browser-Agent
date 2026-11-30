@@ -34,6 +34,18 @@ def all_variant_combinations() -> list[list[str]]:
     ]
 
 
+def _add_base_option(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument(
+        "--base",
+        choices=["leaderboard", "baseline"],
+        default="leaderboard",
+        help=(
+            "setup the ablations change: the leaderboard setup (default, saved under "
+            "leaderboard+<ablation>) or the original AXTree-only baseline"
+        ),
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="python -m browser_agents.cli",
@@ -44,16 +56,17 @@ def build_parser() -> argparse.ArgumentParser:
     inspect_parser = sub.add_parser("inspect", help="validate and print configuration")
     inspect_parser.add_argument(
         "--variant",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
-        default="baseline",
+        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history", "native_tools", "leaderboard"],
+        help="defaults to the setup chosen with --base",
     )
     inspect_parser.add_argument("--combine", type=_variants)
+    _add_base_option(inspect_parser)
 
     run = sub.add_parser("run", help="run or preview paid experiments")
     run.add_argument(
         "--variant",
         action="append",
-        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history"],
+        choices=["baseline", "reduced_page", "coordinates", "planning", "self_check", "short_history", "native_tools", "leaderboard"],
         help="repeat to execute conditions sequentially",
     )
     run.add_argument(
@@ -69,8 +82,9 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument(
         "--include-baseline",
         action="store_true",
-        help="with --all-combinations, also run the no-ablation baseline",
+        help="with --all-combinations, also run the --base setup with no ablations",
     )
+    _add_base_option(run)
     run.add_argument("--task")
     run.add_argument("--seed", type=int)
     run.add_argument("--limit-tasks", type=int)
@@ -78,6 +92,21 @@ def build_parser() -> argparse.ArgumentParser:
     run.add_argument("--full", action="store_true")
     run.add_argument("--max-steps", type=int)
     run.add_argument("--history-k", type=int)
+    run.add_argument(
+        "--thinking",
+        action="store_true",
+        help="enable DeepSeek thinking mode (results saved under <name>+thinking)",
+    )
+    run.add_argument(
+        "--no-example",
+        action="store_true",
+        help="drop the 'Concrete Example' section from every prompt (saved under <name>+no_example)",
+    )
+    run.add_argument(
+        "--think-history",
+        action="store_true",
+        help="show the model's past reasoning in the history (saved under <name>+think_history)",
+    )
     run.add_argument("--concurrency", type=int, default=1)
     run.add_argument("--results-dir", type=Path, default=PROJECT_ROOT / "results")
     run.add_argument("--run-id")
@@ -100,13 +129,23 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def _config_for(name: str, combined: list[str] | None = None):
-    config = load_experiment_config(name, combined=combined)
-    return config
+def _config_for(
+    name: str, combined: list[str] | None = None, base: str = "leaderboard"
+):
+    """Load a condition, adding the leaderboard setup under any ablation."""
+    requested = list(combined or [name])
+    if "leaderboard" in requested or (
+        base == "leaderboard" and set(requested) & set(ABLATION_VARIANTS)
+    ):
+        # The base goes first, so every ablation's settings are applied on top.
+        requested = ["leaderboard"] + [v for v in requested if v != "leaderboard"]
+    if len(requested) == 1:
+        return load_experiment_config(requested[0])
+    return load_experiment_config("combined", combined=requested)
 
 
 def command_inspect(args) -> int:
-    config = _config_for(args.variant, args.combine)
+    config = _config_for(args.variant or args.base, args.combine, args.base)
     versions = {}
     for package in ["agentlab", "browsergym-core", "browsergym-miniwob", "openai"]:
         versions[package] = importlib.metadata.version(package)
@@ -152,20 +191,33 @@ def command_run(args) -> int:
     if args.all_combinations:
         configs = []
         if args.include_baseline:
-            configs.append(_config_for("baseline"))
+            configs.append(_config_for(args.base))
         configs.extend(
-            _config_for("combined", combination)
+            _config_for("combined", combination, args.base)
             for combination in all_variant_combinations()
         )
     elif args.combine:
-        configs = [_config_for("combined", args.combine)]
+        configs = [_config_for("combined", args.combine, args.base)]
     else:
-        configs = [_config_for(name) for name in (args.variant or ["baseline"])]
+        configs = [
+            _config_for(name, base=args.base) for name in (args.variant or [args.base])
+        ]
     for config in configs:
         if args.max_steps is not None:
             config.max_steps = args.max_steps
         if args.history_k is not None:
             config.history_k = args.history_k
+        if args.thinking:
+            config.model.thinking = "enabled"
+            # Thinking text counts toward max_tokens; 2048 would cut it off.
+            config.model.max_output_tokens = 16_384
+            config.name += "+thinking"
+        if args.no_example:
+            config.use_concrete_example = False
+            config.name += "+no_example"
+        if args.think_history:
+            config.use_think_history = True
+            config.name += "+think_history"
         config.validate(require_key=False)
 
     if not args.execute:

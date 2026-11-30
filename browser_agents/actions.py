@@ -1,9 +1,13 @@
 from __future__ import annotations
 
 import ast
+from dataclasses import dataclass
+
+from bgym import HighLevelActionSetArgs
 
 
 COORDINATE_ACTIONS = {
+    "scroll",
     "scroll_at",
     "mouse_move",
     "mouse_up",
@@ -29,6 +33,25 @@ COORDINATE_PREFIX_COUNTS = {
     "mouse_drag_and_drop": 4,
     "mouse_upload_file": 2,
 }
+
+# The only actions in BrowserGym's miniwob_all set that target elements by bid.
+MINIWOB_BID_ACTIONS = ("click", "fill")
+
+
+@dataclass
+class CoordinateMiniwobActionSetArgs(HighLevelActionSetArgs):
+    """An official action set without its bid actions.
+
+    Used for coordinates on the leaderboard baseline. BrowserGym's ``coord``
+    subset would also add actions the leaderboard agent does not have (such as
+    ``mouse_drag_and_drop``), which would change more than the grounding.
+    """
+
+    def make_action_set(self):
+        action_set = super().make_action_set()
+        for name in MINIWOB_BID_ACTIONS:
+            action_set.action_set.pop(name, None)
+        return action_set
 
 
 def parse_single_action(action: str) -> ast.Call:

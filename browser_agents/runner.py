@@ -86,6 +86,28 @@ def _sum_stat(steps: list[dict[str, Any]], *names: str) -> float:
     return sum(float(step.get("stats", {}).get(name, 0) or 0) for step in steps for name in names)
 
 
+def normalize_bboxes(raw_obs: dict[str, Any], device_pixel_ratio: float) -> dict[str, Any]:
+    """Convert element boxes from device pixels to CSS pixels.
+
+    Chromium's DOM snapshot reports layout bounds in device pixels, so on a
+    HiDPI display (e.g. a Retina Mac, devicePixelRatio=2) every ``center``
+    would be twice what ``mouse_click`` expects and coordinate clicks would
+    miss. Dividing by the page's devicePixelRatio makes the coordinates
+    identical across machines. A no-op when the ratio is 1.
+    """
+    if device_pixel_ratio == 1:
+        return raw_obs
+    for props in (raw_obs.get("extra_element_properties") or {}).values():
+        bbox = props.get("bbox") if isinstance(props, dict) else None
+        if bbox:
+            props["bbox"] = [value / device_pixel_ratio for value in bbox]
+    return raw_obs
+
+
+def _device_pixel_ratio(env: Any) -> float:
+    return float(env.unwrapped.page.evaluate("window.devicePixelRatio") or 1.0)
+
+
 def run_episode(
     spec: EpisodeSpec,
     config: ExperimentConfig,
@@ -105,6 +127,8 @@ def run_episode(
     total_reward = 0.0
     parser_failures = 0
     browser_errors = 0
+    # Only coordinates shows element positions, so only it reads the ratio.
+    device_pixel_ratio = None
 
     try:
         agent = make_agent(config, benchmark=benchmark)
@@ -121,6 +145,9 @@ def run_episode(
             exp_dir=artifacts_dir,
         )
         raw_obs, reset_info = env.reset(seed=spec.seed)
+        if config.has("coordinates"):
+            device_pixel_ratio = _device_pixel_ratio(env)
+            normalize_bboxes(raw_obs, device_pixel_ratio)
         obs = agent.obs_preprocessor(raw_obs)
         terminated = truncated = False
 
@@ -146,6 +173,8 @@ def run_episode(
             else:
                 next_raw_obs, reward, terminated, truncated, env_info = env.step(action)
                 total_reward += float(reward)
+                if device_pixel_ratio is not None:
+                    normalize_bboxes(next_raw_obs, device_pixel_ratio)
                 next_obs = agent.obs_preprocessor(next_raw_obs)
                 if next_obs.get("last_action_error"):
                     browser_errors += 1
@@ -166,6 +195,8 @@ def run_episode(
                 "proposed_action": proposed,
                 "final_action": final,
                 "review_accepted": extra.get("review_accepted"),
+                "tool_calls": extra.get("tool_calls"),
+                "tool_errors": extra.get("tool_errors"),
                 "reward": reward,
                 "terminated": terminated,
                 "truncated": truncated,
@@ -238,6 +269,7 @@ def run_episode(
         "parser_failures": parser_failures,
         "browser_errors": browser_errors,
         "termination_reason": termination_reason,
+        "device_pixel_ratio": device_pixel_ratio,
         "error_type": error_type,
         "error_message": error_message,
         "harness_config": config.to_dict(),
@@ -310,6 +342,12 @@ def run_experiment(
         "canonical_pairs": [to_jsonable(spec) for spec in specs],
         "reproducibility": reproducibility_metadata(PROJECT_ROOT, PROJECT_ROOT / "miniwob"),
     }
+    if config.has("native_tools"):
+        from .agent import make_prompt_flags
+        from .tools import build_tools
+
+        action_set = make_prompt_flags(config).action.action_set.make_action_set()
+        metadata["tools"] = build_tools(action_set)
     (run_dir / "run_config.json").write_text(
         json.dumps(metadata, indent=2, sort_keys=True), encoding="utf-8"
     )

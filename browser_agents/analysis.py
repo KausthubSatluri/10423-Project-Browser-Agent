@@ -103,6 +103,11 @@ def paired_comparison(
     }
 
 
+def reference_experiment(experiment: str) -> str:
+    """The run an experiment is paired with: the setup it was built on."""
+    return "leaderboard" if experiment.startswith("leaderboard+") else "baseline"
+
+
 def _load_task_groups(path: Path | None) -> dict[str, str]:
     if path is None or not path.exists():
         return {}
@@ -170,13 +175,13 @@ def analyze_results(
     write_csv(output / "experiment_metrics.csv", summary_rows)
 
     comparison_rows = []
-    baseline = by_experiment.get("baseline", [])
     for experiment, experiment_rows in sorted(by_experiment.items()):
         if experiment == "baseline":
             continue
+        reference = reference_experiment(experiment)
         comparison_rows.append(
-            {"experiment": experiment}
-            | paired_comparison(baseline, experiment_rows)
+            {"experiment": experiment, "compared_with": reference}
+            | paired_comparison(by_experiment.get(reference, []), experiment_rows)
             | summarize_episodes(experiment_rows)
         )
     write_csv(output / "comparison.csv", comparison_rows)

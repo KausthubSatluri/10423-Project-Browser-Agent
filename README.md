@@ -1,6 +1,6 @@
 # What Makes a Browser Agent Work?
 
-This repository implements a reproducible BrowserGym/AgentLab research harness for studying how browser-agent design changes affect a fixed, low-cost model. The baseline is AgentLab 0.4.2's `GenericAgent`, backed by DeepSeek's OpenAI-compatible API and evaluated on BrowserGym's canonical 125-task MiniWoB++ benchmark.
+This repository implements a reproducible BrowserGym/AgentLab research harness for studying how browser-agent design changes affect a fixed, low-cost model. The agent is AgentLab 0.4.2's `GenericAgent`, backed by DeepSeek's OpenAI-compatible API and evaluated on BrowserGym's canonical 125-task MiniWoB++ benchmark.
 
 No training or fine-tuning is performed. The controlled variables are observations, action grounding, planning, review, and interaction history.
 
@@ -25,7 +25,13 @@ Optional reproducibility overrides are `DEEPSEEK_MODEL_VERSION`, `DEEPSEEK_INPUT
 
 The current default snapshot uses `deepseek-flash`, configured as `DeepSeek-V4.1-Flash-1017`, with a 1M context limit. Thinking is explicitly disabled with `extra_body={"thinking":{"type":"disabled"}}`, temperature is zero, streaming is off, and calls have bounded exponential-backoff retries. The defaults use the conservative peak/cache-miss prices published on 2026-11-15: $0.30/M uncached input tokens, $0.006/M cached input tokens, and $1.20/M output tokens. Every run saves these values; update or override them when prices or aliases change. See the official [DeepSeek API setup](https://api-docs.deepseek.com/en/), [thinking-mode documentation](https://api-docs.deepseek.com/guides/thinking_mode/), and [pricing](https://api-docs.deepseek.com/quick_start/pricing/).
 
-## Baseline
+## Leaderboard baseline (default)
+
+The ablations are applied to the `leaderboard` setup, which replicates the BrowserGym leaderboard's GenericAgent for a text-only model: AgentLab's `FLAGS_GPT_4o` preset, pruned HTML plus AXTree, the official `miniwob_all` action set, temperature 0.1, thinking disabled, and at most 10 steps. The saved run in `experiment_results/leaderboard_2026-11-24` scored 70.2% (439/625).
+
+`--variant planning` therefore runs `leaderboard+planning` and saves it under `results/leaderboard+planning/`. The same applies to the other ablations, `--combine` and `--all-combinations`. Pass `--base baseline` to use the original AXTree-only baseline below instead.
+
+## Original AXTree-only baseline
 
 The baseline preserves GenericAgent's prompt builder, action parser, retry behavior, action/reasoning history, and observation preprocessing. It uses:
 
@@ -35,7 +41,7 @@ The baseline preserves GenericAgent's prompt builder, action parser, retry behav
 - GenericAgent's ordinary per-step reasoning, without memory, a separate plan, or review call;
 - a 40,000-token prompt budget and a maximum of 10 browser steps.
 
-AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for MiniWoB. This project explicitly reapplies `use_html=False` after benchmark configuration, so the named baseline is genuinely AXTree-only. It also uses a local GPT-4 `tiktoken` encoding as a deterministic prompt-budget estimate because AgentLab otherwise tries to download a tokenizer for the DeepSeek alias. Provider-reported usage remains authoritative in result logs.
+AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for MiniWoB. This project explicitly reapplies `use_html=False` after benchmark configuration, so `baseline` is genuinely AXTree-only. It also uses a local GPT-4 `tiktoken` encoding as a deterministic prompt-budget estimate because AgentLab otherwise tries to download a tokenizer for the DeepSeek alias. Provider-reported usage remains authoritative in result logs.
 
 ## Controlled variations
 
@@ -46,6 +52,14 @@ AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for M
 | `planning` | Makes one separately metered model call at episode start, stores the returned plan, and includes it in later GenericAgent action prompts. |
 | `self_check` | Makes a second separately metered call after every proposed action. The reviewer sees the goal, current observation, and proposal and must accept or return a validated replacement. |
 | `short_history` | Retains the current goal/page plus the most recent `K` completed action/reasoning/error-history steps (`K=3` by default). |
+
+On the leaderboard baseline:
+
+- `reduced_page` reduces **both** the HTML and the AXTree, because the prompt shows both. A view with no actionable element is passed through unchanged. In a check of one seed per task, 6 of 125 pages had controls only in the HTML, so their AXTree was not reduced.
+- `coordinates` keeps the official `miniwob_all` actions except `click` and `fill`, which need bids. It does not use BrowserGym's `coord` subset, which would add actions the leaderboard agent does not have (such as `mouse_drag_and_drop`). Centers are added to the HTML and AXTree, and AgentLab's instructions to use bids are replaced. (With `--base baseline`, it still uses the `coord` subset.)
+- `coordinates` also divides element positions by the page's `devicePixelRatio`. Without this, positions are doubled on Retina Macs and clicks miss. The ratio is saved with each episode.
+- The `planning` and `self_check` calls see the HTML as well as the AXTree, like the main call.
+- `short_history` keeps past actions only, because the leaderboard preset does not show past reasoning.
 
 Variants can also be composed with `--combine`, but the code does not label any combination as “best.” That choice belongs to the observed paired results.
 
@@ -83,10 +97,10 @@ python -m browser_agents.cli run \
 Run the complete 625-episode baseline:
 
 ```bash
-python -m browser_agents.cli run --variant baseline --full --seeds 5 --execute
+python -m browser_agents.cli run --variant leaderboard --full --seeds 5 --execute
 ```
 
-Run each ablation independently:
+Run each ablation on the leaderboard baseline (separate commands, so they can be split between people):
 
 ```bash
 python -m browser_agents.cli run --variant reduced_page --full --seeds 5 --execute
@@ -100,7 +114,7 @@ Execute multiple independent conditions sequentially using identical task/seed p
 
 ```bash
 python -m browser_agents.cli run \
-  --variant baseline \
+  --variant leaderboard \
   --variant reduced_page \
   --variant short_history \
   --limit-tasks 5 --seeds 5 --execute
@@ -122,7 +136,7 @@ python -m browser_agents.cli run \
   --limit-tasks 5 --seeds 5
 ```
 
-Add `--include-baseline` to include the no-ablation reference condition, making
+Add `--include-baseline` to include the `--base` setup with no ablations, making
 32 conditions. Add `--execute` only after inspecting the dry-run episode count.
 For the full benchmark, 31 combinations require 19,375 episodes; including the
 baseline requires 20,000 episodes. Conditions run sequentially, while
@@ -163,6 +177,8 @@ Analyze all saved runs:
 ```bash
 python -m browser_agents.cli analyze --results-dir results/
 ```
+
+Each `leaderboard+...` run is paired with `leaderboard`, and every other run with `baseline`; `comparison.csv` names the reference in `compared_with`. The reference run must be inside `--results-dir`, so put a `leaderboard` run in `results/leaderboard/<run-id>/` first.
 
 This produces overall/task/seed metrics, Wilson 95% intervals, paired percentage-point comparisons, token/cost metrics, CSVs, Markdown, and success/cost plots. Infrastructure errors are reported separately and excluded from the success-rate denominator. Cost per success is total estimated API cost divided by successful episodes.
 
