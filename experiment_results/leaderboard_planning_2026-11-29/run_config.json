@@ -1,0 +1,2569 @@
+{
+  "canonical_pairs": [
+    {
+      "seed": 1608637542,
+      "task": "miniwob.ascending-numbers"
+    },
+    {
+      "seed": 3421126067,
+      "task": "miniwob.ascending-numbers"
+    },
+    {
+      "seed": 4083286876,
+      "task": "miniwob.ascending-numbers"
+    },
+    {
+      "seed": 787846414,
+      "task": "miniwob.ascending-numbers"
+    },
+    {
+      "seed": 3143890026,
+      "task": "miniwob.ascending-numbers"
+    },
+    {
+      "seed": 3348747335,
+      "task": "miniwob.bisect-angle"
+    },
+    {
+      "seed": 2571218620,
+      "task": "miniwob.bisect-angle"
+    },
+    {
+      "seed": 2563451924,
+      "task": "miniwob.bisect-angle"
+    },
+    {
+      "seed": 670094950,
+      "task": "miniwob.bisect-angle"
+    },
+    {
+      "seed": 1914837113,
+      "task": "miniwob.bisect-angle"
+    },
+    {
+      "seed": 669991378,
+      "task": "miniwob.book-flight"
+    },
+    {
+      "seed": 429389014,
+      "task": "miniwob.book-flight"
+    },
+    {
+      "seed": 249467210,
+      "task": "miniwob.book-flight"
+    },
+    {
+      "seed": 1972458954,
+      "task": "miniwob.book-flight"
+    },
+    {
+      "seed": 3720198231,
+      "task": "miniwob.book-flight"
+    },
+    {
+      "seed": 1433267572,
+      "task": "miniwob.book-flight-nodelay"
+    },
+    {
+      "seed": 2581769315,
+      "task": "miniwob.book-flight-nodelay"
+    },
+    {
+      "seed": 613608295,
+      "task": "miniwob.book-flight-nodelay"
+    },
+    {
+      "seed": 3041148567,
+      "task": "miniwob.book-flight-nodelay"
+    },
+    {
+      "seed": 2795544706,
+      "task": "miniwob.book-flight-nodelay"
+    },
+    {
+      "seed": 88409749,
+      "task": "miniwob.buy-ticket"
+    },
+    {
+      "seed": 242285876,
+      "task": "miniwob.buy-ticket"
+    },
+    {
+      "seed": 4165731073,
+      "task": "miniwob.buy-ticket"
+    },
+    {
+      "seed": 3100961111,
+      "task": "miniwob.buy-ticket"
+    },
+    {
+      "seed": 3575313899,
+      "task": "miniwob.buy-ticket"
+    },
+    {
+      "seed": 4031053213,
+      "task": "miniwob.choose-date"
+    },
+    {
+      "seed": 911989541,
+      "task": "miniwob.choose-date"
+    },
+    {
+      "seed": 3344769,
+      "task": "miniwob.choose-date"
+    },
+    {
+      "seed": 780932287,
+      "task": "miniwob.choose-date"
+    },
+    {
+      "seed": 4261516219,
+      "task": "miniwob.choose-date"
+    },
+    {
+      "seed": 787716372,
+      "task": "miniwob.choose-date-easy"
+    },
+    {
+      "seed": 2652062880,
+      "task": "miniwob.choose-date-easy"
+    },
+    {
+      "seed": 1306710475,
+      "task": "miniwob.choose-date-easy"
+    },
+    {
+      "seed": 2627030329,
+      "task": "miniwob.choose-date-easy"
+    },
+    {
+      "seed": 2253811733,
+      "task": "miniwob.choose-date-easy"
+    },
+    {
+      "seed": 30349564,
+      "task": "miniwob.choose-date-medium"
+    },
+    {
+      "seed": 1855189739,
+      "task": "miniwob.choose-date-medium"
+    },
+    {
+      "seed": 99052376,
+      "task": "miniwob.choose-date-medium"
+    },
+    {
+      "seed": 1250819632,
+      "task": "miniwob.choose-date-medium"
+    },
+    {
+      "seed": 2253890010,
+      "task": "miniwob.choose-date-medium"
+    },
+    {
+      "seed": 2627888186,
+      "task": "miniwob.choose-date-nodelay"
+    },
+    {
+      "seed": 1717389822,
+      "task": "miniwob.choose-date-nodelay"
+    },
+    {
+      "seed": 599121577,
+      "task": "miniwob.choose-date-nodelay"
+    },
+    {
+      "seed": 200427519,
+      "task": "miniwob.choose-date-nodelay"
+    },
+    {
+      "seed": 1254751707,
+      "task": "miniwob.choose-date-nodelay"
+    },
+    {
+      "seed": 4182248123,
+      "task": "miniwob.choose-list"
+    },
+    {
+      "seed": 1573512143,
+      "task": "miniwob.choose-list"
+    },
+    {
+      "seed": 999745294,
+      "task": "miniwob.choose-list"
+    },
+    {
+      "seed": 1958805693,
+      "task": "miniwob.choose-list"
+    },
+    {
+      "seed": 389151677,
+      "task": "miniwob.choose-list"
+    },
+    {
+      "seed": 3372305070,
+      "task": "miniwob.circle-center"
+    },
+    {
+      "seed": 2655947709,
+      "task": "miniwob.circle-center"
+    },
+    {
+      "seed": 857592370,
+      "task": "miniwob.circle-center"
+    },
+    {
+      "seed": 1642661739,
+      "task": "miniwob.circle-center"
+    },
+    {
+      "seed": 2208620086,
+      "task": "miniwob.circle-center"
+    },
+    {
+      "seed": 4222944499,
+      "task": "miniwob.click-button"
+    },
+    {
+      "seed": 2544401215,
+      "task": "miniwob.click-button"
+    },
+    {
+      "seed": 2004731384,
+      "task": "miniwob.click-button"
+    },
+    {
+      "seed": 199502978,
+      "task": "miniwob.click-button"
+    },
+    {
+      "seed": 3693415908,
+      "task": "miniwob.click-button"
+    },
+    {
+      "seed": 2609385266,
+      "task": "miniwob.click-button-sequence"
+    },
+    {
+      "seed": 2921898630,
+      "task": "miniwob.click-button-sequence"
+    },
+    {
+      "seed": 732395540,
+      "task": "miniwob.click-button-sequence"
+    },
+    {
+      "seed": 1934879560,
+      "task": "miniwob.click-button-sequence"
+    },
+    {
+      "seed": 279394470,
+      "task": "miniwob.click-button-sequence"
+    },
+    {
+      "seed": 56972561,
+      "task": "miniwob.click-checkboxes"
+    },
+    {
+      "seed": 4075432323,
+      "task": "miniwob.click-checkboxes"
+    },
+    {
+      "seed": 4046725720,
+      "task": "miniwob.click-checkboxes"
+    },
+    {
+      "seed": 4147358011,
+      "task": "miniwob.click-checkboxes"
+    },
+    {
+      "seed": 2419304461,
+      "task": "miniwob.click-checkboxes"
+    },
+    {
+      "seed": 3472040177,
+      "task": "miniwob.click-checkboxes-large"
+    },
+    {
+      "seed": 1655351289,
+      "task": "miniwob.click-checkboxes-large"
+    },
+    {
+      "seed": 1308306184,
+      "task": "miniwob.click-checkboxes-large"
+    },
+    {
+      "seed": 68574553,
+      "task": "miniwob.click-checkboxes-large"
+    },
+    {
+      "seed": 419498548,
+      "task": "miniwob.click-checkboxes-large"
+    },
+    {
+      "seed": 991681409,
+      "task": "miniwob.click-checkboxes-soft"
+    },
+    {
+      "seed": 2938758483,
+      "task": "miniwob.click-checkboxes-soft"
+    },
+    {
+      "seed": 1035196507,
+      "task": "miniwob.click-checkboxes-soft"
+    },
+    {
+      "seed": 1890440558,
+      "task": "miniwob.click-checkboxes-soft"
+    },
+    {
+      "seed": 2934594491,
+      "task": "miniwob.click-checkboxes-soft"
+    },
+    {
+      "seed": 524150214,
+      "task": "miniwob.click-checkboxes-transfer"
+    },
+    {
+      "seed": 2619915691,
+      "task": "miniwob.click-checkboxes-transfer"
+    },
+    {
+      "seed": 2126768636,
+      "task": "miniwob.click-checkboxes-transfer"
+    },
+    {
+      "seed": 3578544903,
+      "task": "miniwob.click-checkboxes-transfer"
+    },
+    {
+      "seed": 147697582,
+      "task": "miniwob.click-checkboxes-transfer"
+    },
+    {
+      "seed": 744595490,
+      "task": "miniwob.click-collapsible"
+    },
+    {
+      "seed": 3905501389,
+      "task": "miniwob.click-collapsible"
+    },
+    {
+      "seed": 1679592528,
+      "task": "miniwob.click-collapsible"
+    },
+    {
+      "seed": 1111451555,
+      "task": "miniwob.click-collapsible"
+    },
+    {
+      "seed": 782698033,
+      "task": "miniwob.click-collapsible"
+    },
+    {
+      "seed": 2845511527,
+      "task": "miniwob.click-collapsible-2"
+    },
+    {
+      "seed": 3244252547,
+      "task": "miniwob.click-collapsible-2"
+    },
+    {
+      "seed": 1338788865,
+      "task": "miniwob.click-collapsible-2"
+    },
+    {
+      "seed": 1826030589,
+      "task": "miniwob.click-collapsible-2"
+    },
+    {
+      "seed": 2233675141,
+      "task": "miniwob.click-collapsible-2"
+    },
+    {
+      "seed": 893102645,
+      "task": "miniwob.click-collapsible-2-nodelay"
+    },
+    {
+      "seed": 2348102761,
+      "task": "miniwob.click-collapsible-2-nodelay"
+    },
+    {
+      "seed": 2438254339,
+      "task": "miniwob.click-collapsible-2-nodelay"
+    },
+    {
+      "seed": 793943861,
+      "task": "miniwob.click-collapsible-2-nodelay"
+    },
+    {
+      "seed": 134489564,
+      "task": "miniwob.click-collapsible-2-nodelay"
+    },
+    {
+      "seed": 4164334270,
+      "task": "miniwob.click-collapsible-nodelay"
+    },
+    {
+      "seed": 3617585553,
+      "task": "miniwob.click-collapsible-nodelay"
+    },
+    {
+      "seed": 3329170137,
+      "task": "miniwob.click-collapsible-nodelay"
+    },
+    {
+      "seed": 1931679275,
+      "task": "miniwob.click-collapsible-nodelay"
+    },
+    {
+      "seed": 4035117217,
+      "task": "miniwob.click-collapsible-nodelay"
+    },
+    {
+      "seed": 1697157321,
+      "task": "miniwob.click-color"
+    },
+    {
+      "seed": 3843254205,
+      "task": "miniwob.click-color"
+    },
+    {
+      "seed": 3979969507,
+      "task": "miniwob.click-color"
+    },
+    {
+      "seed": 2567960845,
+      "task": "miniwob.click-color"
+    },
+    {
+      "seed": 3123609438,
+      "task": "miniwob.click-color"
+    },
+    {
+      "seed": 3959419695,
+      "task": "miniwob.click-dialog"
+    },
+    {
+      "seed": 1402481934,
+      "task": "miniwob.click-dialog"
+    },
+    {
+      "seed": 380072391,
+      "task": "miniwob.click-dialog"
+    },
+    {
+      "seed": 2450038221,
+      "task": "miniwob.click-dialog"
+    },
+    {
+      "seed": 841739990,
+      "task": "miniwob.click-dialog"
+    },
+    {
+      "seed": 2236966139,
+      "task": "miniwob.click-dialog-2"
+    },
+    {
+      "seed": 194249720,
+      "task": "miniwob.click-dialog-2"
+    },
+    {
+      "seed": 4128202429,
+      "task": "miniwob.click-dialog-2"
+    },
+    {
+      "seed": 1397283111,
+      "task": "miniwob.click-dialog-2"
+    },
+    {
+      "seed": 3627245268,
+      "task": "miniwob.click-dialog-2"
+    },
+    {
+      "seed": 1669356239,
+      "task": "miniwob.click-link"
+    },
+    {
+      "seed": 3209715436,
+      "task": "miniwob.click-link"
+    },
+    {
+      "seed": 1165435217,
+      "task": "miniwob.click-link"
+    },
+    {
+      "seed": 2317960046,
+      "task": "miniwob.click-link"
+    },
+    {
+      "seed": 3559400500,
+      "task": "miniwob.click-link"
+    },
+    {
+      "seed": 2520077079,
+      "task": "miniwob.click-menu"
+    },
+    {
+      "seed": 1532243865,
+      "task": "miniwob.click-menu"
+    },
+    {
+      "seed": 4145739992,
+      "task": "miniwob.click-menu"
+    },
+    {
+      "seed": 1206604539,
+      "task": "miniwob.click-menu"
+    },
+    {
+      "seed": 2607192251,
+      "task": "miniwob.click-menu"
+    },
+    {
+      "seed": 2330861947,
+      "task": "miniwob.click-menu-2"
+    },
+    {
+      "seed": 1185407468,
+      "task": "miniwob.click-menu-2"
+    },
+    {
+      "seed": 605264936,
+      "task": "miniwob.click-menu-2"
+    },
+    {
+      "seed": 1272485020,
+      "task": "miniwob.click-menu-2"
+    },
+    {
+      "seed": 3445409806,
+      "task": "miniwob.click-menu-2"
+    },
+    {
+      "seed": 709816108,
+      "task": "miniwob.click-option"
+    },
+    {
+      "seed": 320192576,
+      "task": "miniwob.click-option"
+    },
+    {
+      "seed": 67157848,
+      "task": "miniwob.click-option"
+    },
+    {
+      "seed": 4238647110,
+      "task": "miniwob.click-option"
+    },
+    {
+      "seed": 1818495496,
+      "task": "miniwob.click-option"
+    },
+    {
+      "seed": 3316766039,
+      "task": "miniwob.click-pie"
+    },
+    {
+      "seed": 1696003200,
+      "task": "miniwob.click-pie"
+    },
+    {
+      "seed": 853477355,
+      "task": "miniwob.click-pie"
+    },
+    {
+      "seed": 1260522119,
+      "task": "miniwob.click-pie"
+    },
+    {
+      "seed": 23717335,
+      "task": "miniwob.click-pie"
+    },
+    {
+      "seed": 60472382,
+      "task": "miniwob.click-pie-nodelay"
+    },
+    {
+      "seed": 3502380170,
+      "task": "miniwob.click-pie-nodelay"
+    },
+    {
+      "seed": 854021618,
+      "task": "miniwob.click-pie-nodelay"
+    },
+    {
+      "seed": 3035929168,
+      "task": "miniwob.click-pie-nodelay"
+    },
+    {
+      "seed": 3055190407,
+      "task": "miniwob.click-pie-nodelay"
+    },
+    {
+      "seed": 3131061922,
+      "task": "miniwob.click-scroll-list"
+    },
+    {
+      "seed": 3393778082,
+      "task": "miniwob.click-scroll-list"
+    },
+    {
+      "seed": 3312580896,
+      "task": "miniwob.click-scroll-list"
+    },
+    {
+      "seed": 2602578298,
+      "task": "miniwob.click-scroll-list"
+    },
+    {
+      "seed": 318019332,
+      "task": "miniwob.click-scroll-list"
+    },
+    {
+      "seed": 3978431977,
+      "task": "miniwob.click-shades"
+    },
+    {
+      "seed": 1539598566,
+      "task": "miniwob.click-shades"
+    },
+    {
+      "seed": 2796354553,
+      "task": "miniwob.click-shades"
+    },
+    {
+      "seed": 497653800,
+      "task": "miniwob.click-shades"
+    },
+    {
+      "seed": 3929721883,
+      "task": "miniwob.click-shades"
+    },
+    {
+      "seed": 3707000966,
+      "task": "miniwob.click-shape"
+    },
+    {
+      "seed": 3650887880,
+      "task": "miniwob.click-shape"
+    },
+    {
+      "seed": 2677045063,
+      "task": "miniwob.click-shape"
+    },
+    {
+      "seed": 1930375947,
+      "task": "miniwob.click-shape"
+    },
+    {
+      "seed": 1421196193,
+      "task": "miniwob.click-shape"
+    },
+    {
+      "seed": 409783328,
+      "task": "miniwob.click-tab"
+    },
+    {
+      "seed": 272981039,
+      "task": "miniwob.click-tab"
+    },
+    {
+      "seed": 1592652278,
+      "task": "miniwob.click-tab"
+    },
+    {
+      "seed": 1335658902,
+      "task": "miniwob.click-tab"
+    },
+    {
+      "seed": 2872651325,
+      "task": "miniwob.click-tab"
+    },
+    {
+      "seed": 1396651735,
+      "task": "miniwob.click-tab-2"
+    },
+    {
+      "seed": 2860114724,
+      "task": "miniwob.click-tab-2"
+    },
+    {
+      "seed": 3133634658,
+      "task": "miniwob.click-tab-2"
+    },
+    {
+      "seed": 2539604651,
+      "task": "miniwob.click-tab-2"
+    },
+    {
+      "seed": 2738288487,
+      "task": "miniwob.click-tab-2"
+    },
+    {
+      "seed": 1179921109,
+      "task": "miniwob.click-tab-2-easy"
+    },
+    {
+      "seed": 3810549722,
+      "task": "miniwob.click-tab-2-easy"
+    },
+    {
+      "seed": 2410522146,
+      "task": "miniwob.click-tab-2-easy"
+    },
+    {
+      "seed": 2028147648,
+      "task": "miniwob.click-tab-2-easy"
+    },
+    {
+      "seed": 1644658402,
+      "task": "miniwob.click-tab-2-easy"
+    },
+    {
+      "seed": 513653348,
+      "task": "miniwob.click-tab-2-hard"
+    },
+    {
+      "seed": 4173471662,
+      "task": "miniwob.click-tab-2-hard"
+    },
+    {
+      "seed": 3063363021,
+      "task": "miniwob.click-tab-2-hard"
+    },
+    {
+      "seed": 3646057090,
+      "task": "miniwob.click-tab-2-hard"
+    },
+    {
+      "seed": 3267546880,
+      "task": "miniwob.click-tab-2-hard"
+    },
+    {
+      "seed": 3099804676,
+      "task": "miniwob.click-tab-2-medium"
+    },
+    {
+      "seed": 2410667225,
+      "task": "miniwob.click-tab-2-medium"
+    },
+    {
+      "seed": 1013547510,
+      "task": "miniwob.click-tab-2-medium"
+    },
+    {
+      "seed": 3311278846,
+      "task": "miniwob.click-tab-2-medium"
+    },
+    {
+      "seed": 1099805069,
+      "task": "miniwob.click-tab-2-medium"
+    },
+    {
+      "seed": 2120835942,
+      "task": "miniwob.click-test"
+    },
+    {
+      "seed": 173660954,
+      "task": "miniwob.click-test"
+    },
+    {
+      "seed": 2245120392,
+      "task": "miniwob.click-test"
+    },
+    {
+      "seed": 3052273870,
+      "task": "miniwob.click-test"
+    },
+    {
+      "seed": 1836274702,
+      "task": "miniwob.click-test"
+    },
+    {
+      "seed": 476272473,
+      "task": "miniwob.click-test-2"
+    },
+    {
+      "seed": 109174313,
+      "task": "miniwob.click-test-2"
+    },
+    {
+      "seed": 1886935931,
+      "task": "miniwob.click-test-2"
+    },
+    {
+      "seed": 463390156,
+      "task": "miniwob.click-test-2"
+    },
+    {
+      "seed": 866377394,
+      "task": "miniwob.click-test-2"
+    },
+    {
+      "seed": 134987326,
+      "task": "miniwob.click-test-transfer"
+    },
+    {
+      "seed": 3847275359,
+      "task": "miniwob.click-test-transfer"
+    },
+    {
+      "seed": 2733361894,
+      "task": "miniwob.click-test-transfer"
+    },
+    {
+      "seed": 2041699568,
+      "task": "miniwob.click-test-transfer"
+    },
+    {
+      "seed": 1350148659,
+      "task": "miniwob.click-test-transfer"
+    },
+    {
+      "seed": 2419250172,
+      "task": "miniwob.click-widget"
+    },
+    {
+      "seed": 2184294495,
+      "task": "miniwob.click-widget"
+    },
+    {
+      "seed": 2987218819,
+      "task": "miniwob.click-widget"
+    },
+    {
+      "seed": 3897968349,
+      "task": "miniwob.click-widget"
+    },
+    {
+      "seed": 598424036,
+      "task": "miniwob.click-widget"
+    },
+    {
+      "seed": 1070701974,
+      "task": "miniwob.copy-paste"
+    },
+    {
+      "seed": 2595952870,
+      "task": "miniwob.copy-paste"
+    },
+    {
+      "seed": 1762581228,
+      "task": "miniwob.copy-paste"
+    },
+    {
+      "seed": 2318599822,
+      "task": "miniwob.copy-paste"
+    },
+    {
+      "seed": 3245067434,
+      "task": "miniwob.copy-paste"
+    },
+    {
+      "seed": 872141340,
+      "task": "miniwob.copy-paste-2"
+    },
+    {
+      "seed": 982680611,
+      "task": "miniwob.copy-paste-2"
+    },
+    {
+      "seed": 4049525260,
+      "task": "miniwob.copy-paste-2"
+    },
+    {
+      "seed": 330626207,
+      "task": "miniwob.copy-paste-2"
+    },
+    {
+      "seed": 2572107590,
+      "task": "miniwob.copy-paste-2"
+    },
+    {
+      "seed": 1244473018,
+      "task": "miniwob.count-shape"
+    },
+    {
+      "seed": 2984078578,
+      "task": "miniwob.count-shape"
+    },
+    {
+      "seed": 692440149,
+      "task": "miniwob.count-shape"
+    },
+    {
+      "seed": 3781580571,
+      "task": "miniwob.count-shape"
+    },
+    {
+      "seed": 3993020993,
+      "task": "miniwob.count-shape"
+    },
+    {
+      "seed": 2681580201,
+      "task": "miniwob.count-sides"
+    },
+    {
+      "seed": 3470850604,
+      "task": "miniwob.count-sides"
+    },
+    {
+      "seed": 1269737021,
+      "task": "miniwob.count-sides"
+    },
+    {
+      "seed": 2720448440,
+      "task": "miniwob.count-sides"
+    },
+    {
+      "seed": 453094388,
+      "task": "miniwob.count-sides"
+    },
+    {
+      "seed": 3742894725,
+      "task": "miniwob.daily-calendar"
+    },
+    {
+      "seed": 1960801051,
+      "task": "miniwob.daily-calendar"
+    },
+    {
+      "seed": 3451745307,
+      "task": "miniwob.daily-calendar"
+    },
+    {
+      "seed": 938194539,
+      "task": "miniwob.daily-calendar"
+    },
+    {
+      "seed": 801312299,
+      "task": "miniwob.daily-calendar"
+    },
+    {
+      "seed": 1788896595,
+      "task": "miniwob.drag-box"
+    },
+    {
+      "seed": 3833511709,
+      "task": "miniwob.drag-box"
+    },
+    {
+      "seed": 3793659837,
+      "task": "miniwob.drag-box"
+    },
+    {
+      "seed": 2316457290,
+      "task": "miniwob.drag-box"
+    },
+    {
+      "seed": 1393051263,
+      "task": "miniwob.drag-box"
+    },
+    {
+      "seed": 3467929081,
+      "task": "miniwob.drag-circle"
+    },
+    {
+      "seed": 524363766,
+      "task": "miniwob.drag-circle"
+    },
+    {
+      "seed": 3848682843,
+      "task": "miniwob.drag-circle"
+    },
+    {
+      "seed": 1530287576,
+      "task": "miniwob.drag-circle"
+    },
+    {
+      "seed": 1365814502,
+      "task": "miniwob.drag-circle"
+    },
+    {
+      "seed": 3894798525,
+      "task": "miniwob.drag-cube"
+    },
+    {
+      "seed": 472669408,
+      "task": "miniwob.drag-cube"
+    },
+    {
+      "seed": 1168799104,
+      "task": "miniwob.drag-cube"
+    },
+    {
+      "seed": 978974072,
+      "task": "miniwob.drag-cube"
+    },
+    {
+      "seed": 2781807898,
+      "task": "miniwob.drag-cube"
+    },
+    {
+      "seed": 1834414013,
+      "task": "miniwob.drag-items"
+    },
+    {
+      "seed": 2235000,
+      "task": "miniwob.drag-items"
+    },
+    {
+      "seed": 3513346675,
+      "task": "miniwob.drag-items"
+    },
+    {
+      "seed": 1514271692,
+      "task": "miniwob.drag-items"
+    },
+    {
+      "seed": 3696809704,
+      "task": "miniwob.drag-items"
+    },
+    {
+      "seed": 1309025538,
+      "task": "miniwob.drag-items-grid"
+    },
+    {
+      "seed": 29859174,
+      "task": "miniwob.drag-items-grid"
+    },
+    {
+      "seed": 707191493,
+      "task": "miniwob.drag-items-grid"
+    },
+    {
+      "seed": 2193642951,
+      "task": "miniwob.drag-items-grid"
+    },
+    {
+      "seed": 2293896602,
+      "task": "miniwob.drag-items-grid"
+    },
+    {
+      "seed": 1792766600,
+      "task": "miniwob.drag-shapes"
+    },
+    {
+      "seed": 2082328893,
+      "task": "miniwob.drag-shapes"
+    },
+    {
+      "seed": 953945764,
+      "task": "miniwob.drag-shapes"
+    },
+    {
+      "seed": 2973990112,
+      "task": "miniwob.drag-shapes"
+    },
+    {
+      "seed": 514817842,
+      "task": "miniwob.drag-shapes"
+    },
+    {
+      "seed": 1157117161,
+      "task": "miniwob.drag-shapes-2"
+    },
+    {
+      "seed": 1450046123,
+      "task": "miniwob.drag-shapes-2"
+    },
+    {
+      "seed": 1048511127,
+      "task": "miniwob.drag-shapes-2"
+    },
+    {
+      "seed": 4049766350,
+      "task": "miniwob.drag-shapes-2"
+    },
+    {
+      "seed": 722804538,
+      "task": "miniwob.drag-shapes-2"
+    },
+    {
+      "seed": 1388146037,
+      "task": "miniwob.drag-single-shape"
+    },
+    {
+      "seed": 939585183,
+      "task": "miniwob.drag-single-shape"
+    },
+    {
+      "seed": 2228188767,
+      "task": "miniwob.drag-single-shape"
+    },
+    {
+      "seed": 2397029847,
+      "task": "miniwob.drag-single-shape"
+    },
+    {
+      "seed": 3019443432,
+      "task": "miniwob.drag-single-shape"
+    },
+    {
+      "seed": 1734463155,
+      "task": "miniwob.drag-sort-numbers"
+    },
+    {
+      "seed": 1561777264,
+      "task": "miniwob.drag-sort-numbers"
+    },
+    {
+      "seed": 278710077,
+      "task": "miniwob.drag-sort-numbers"
+    },
+    {
+      "seed": 4173772272,
+      "task": "miniwob.drag-sort-numbers"
+    },
+    {
+      "seed": 1090558393,
+      "task": "miniwob.drag-sort-numbers"
+    },
+    {
+      "seed": 4133679667,
+      "task": "miniwob.draw-circle"
+    },
+    {
+      "seed": 1060324619,
+      "task": "miniwob.draw-circle"
+    },
+    {
+      "seed": 1081396733,
+      "task": "miniwob.draw-circle"
+    },
+    {
+      "seed": 2990604070,
+      "task": "miniwob.draw-circle"
+    },
+    {
+      "seed": 2135666049,
+      "task": "miniwob.draw-circle"
+    },
+    {
+      "seed": 3059178882,
+      "task": "miniwob.draw-line"
+    },
+    {
+      "seed": 1292262512,
+      "task": "miniwob.draw-line"
+    },
+    {
+      "seed": 636028516,
+      "task": "miniwob.draw-line"
+    },
+    {
+      "seed": 1223380592,
+      "task": "miniwob.draw-line"
+    },
+    {
+      "seed": 4285262775,
+      "task": "miniwob.draw-line"
+    },
+    {
+      "seed": 158428240,
+      "task": "miniwob.email-inbox"
+    },
+    {
+      "seed": 1145815738,
+      "task": "miniwob.email-inbox"
+    },
+    {
+      "seed": 2618058864,
+      "task": "miniwob.email-inbox"
+    },
+    {
+      "seed": 4194529281,
+      "task": "miniwob.email-inbox"
+    },
+    {
+      "seed": 2158989953,
+      "task": "miniwob.email-inbox"
+    },
+    {
+      "seed": 1765390555,
+      "task": "miniwob.email-inbox-delete"
+    },
+    {
+      "seed": 221099573,
+      "task": "miniwob.email-inbox-delete"
+    },
+    {
+      "seed": 141951830,
+      "task": "miniwob.email-inbox-delete"
+    },
+    {
+      "seed": 1196777444,
+      "task": "miniwob.email-inbox-delete"
+    },
+    {
+      "seed": 1482069727,
+      "task": "miniwob.email-inbox-delete"
+    },
+    {
+      "seed": 3900972256,
+      "task": "miniwob.email-inbox-forward"
+    },
+    {
+      "seed": 2724518272,
+      "task": "miniwob.email-inbox-forward"
+    },
+    {
+      "seed": 1028910482,
+      "task": "miniwob.email-inbox-forward"
+    },
+    {
+      "seed": 2923607677,
+      "task": "miniwob.email-inbox-forward"
+    },
+    {
+      "seed": 622318721,
+      "task": "miniwob.email-inbox-forward"
+    },
+    {
+      "seed": 2280346676,
+      "task": "miniwob.email-inbox-forward-nl"
+    },
+    {
+      "seed": 2102183595,
+      "task": "miniwob.email-inbox-forward-nl"
+    },
+    {
+      "seed": 1923214041,
+      "task": "miniwob.email-inbox-forward-nl"
+    },
+    {
+      "seed": 4233336479,
+      "task": "miniwob.email-inbox-forward-nl"
+    },
+    {
+      "seed": 2374657733,
+      "task": "miniwob.email-inbox-forward-nl"
+    },
+    {
+      "seed": 1039619487,
+      "task": "miniwob.email-inbox-forward-nl-turk"
+    },
+    {
+      "seed": 2545613046,
+      "task": "miniwob.email-inbox-forward-nl-turk"
+    },
+    {
+      "seed": 2886800195,
+      "task": "miniwob.email-inbox-forward-nl-turk"
+    },
+    {
+      "seed": 347262390,
+      "task": "miniwob.email-inbox-forward-nl-turk"
+    },
+    {
+      "seed": 3271131338,
+      "task": "miniwob.email-inbox-forward-nl-turk"
+    },
+    {
+      "seed": 1587653815,
+      "task": "miniwob.email-inbox-important"
+    },
+    {
+      "seed": 1020645498,
+      "task": "miniwob.email-inbox-important"
+    },
+    {
+      "seed": 1040069008,
+      "task": "miniwob.email-inbox-important"
+    },
+    {
+      "seed": 3127665406,
+      "task": "miniwob.email-inbox-important"
+    },
+    {
+      "seed": 3449458981,
+      "task": "miniwob.email-inbox-important"
+    },
+    {
+      "seed": 1579616535,
+      "task": "miniwob.email-inbox-nl-turk"
+    },
+    {
+      "seed": 2019925828,
+      "task": "miniwob.email-inbox-nl-turk"
+    },
+    {
+      "seed": 2715732851,
+      "task": "miniwob.email-inbox-nl-turk"
+    },
+    {
+      "seed": 4223770209,
+      "task": "miniwob.email-inbox-nl-turk"
+    },
+    {
+      "seed": 2720989381,
+      "task": "miniwob.email-inbox-nl-turk"
+    },
+    {
+      "seed": 1712937941,
+      "task": "miniwob.email-inbox-noscroll"
+    },
+    {
+      "seed": 2301134730,
+      "task": "miniwob.email-inbox-noscroll"
+    },
+    {
+      "seed": 3506548222,
+      "task": "miniwob.email-inbox-noscroll"
+    },
+    {
+      "seed": 387791599,
+      "task": "miniwob.email-inbox-noscroll"
+    },
+    {
+      "seed": 3428866191,
+      "task": "miniwob.email-inbox-noscroll"
+    },
+    {
+      "seed": 3587596896,
+      "task": "miniwob.email-inbox-reply"
+    },
+    {
+      "seed": 647326920,
+      "task": "miniwob.email-inbox-reply"
+    },
+    {
+      "seed": 1377739899,
+      "task": "miniwob.email-inbox-reply"
+    },
+    {
+      "seed": 2182697146,
+      "task": "miniwob.email-inbox-reply"
+    },
+    {
+      "seed": 801090885,
+      "task": "miniwob.email-inbox-reply"
+    },
+    {
+      "seed": 2988493263,
+      "task": "miniwob.email-inbox-star-reply"
+    },
+    {
+      "seed": 175127900,
+      "task": "miniwob.email-inbox-star-reply"
+    },
+    {
+      "seed": 3686622978,
+      "task": "miniwob.email-inbox-star-reply"
+    },
+    {
+      "seed": 2537865875,
+      "task": "miniwob.email-inbox-star-reply"
+    },
+    {
+      "seed": 1399982843,
+      "task": "miniwob.email-inbox-star-reply"
+    },
+    {
+      "seed": 2910116794,
+      "task": "miniwob.enter-date"
+    },
+    {
+      "seed": 945928099,
+      "task": "miniwob.enter-date"
+    },
+    {
+      "seed": 71244178,
+      "task": "miniwob.enter-date"
+    },
+    {
+      "seed": 3054363993,
+      "task": "miniwob.enter-date"
+    },
+    {
+      "seed": 2199422914,
+      "task": "miniwob.enter-date"
+    },
+    {
+      "seed": 3476780542,
+      "task": "miniwob.enter-password"
+    },
+    {
+      "seed": 972791954,
+      "task": "miniwob.enter-password"
+    },
+    {
+      "seed": 1497509011,
+      "task": "miniwob.enter-password"
+    },
+    {
+      "seed": 2770996063,
+      "task": "miniwob.enter-password"
+    },
+    {
+      "seed": 413075142,
+      "task": "miniwob.enter-password"
+    },
+    {
+      "seed": 748898099,
+      "task": "miniwob.enter-text"
+    },
+    {
+      "seed": 4039516648,
+      "task": "miniwob.enter-text"
+    },
+    {
+      "seed": 2967554976,
+      "task": "miniwob.enter-text"
+    },
+    {
+      "seed": 1707558823,
+      "task": "miniwob.enter-text"
+    },
+    {
+      "seed": 1661015679,
+      "task": "miniwob.enter-text"
+    },
+    {
+      "seed": 2223725094,
+      "task": "miniwob.enter-text-2"
+    },
+    {
+      "seed": 4023224657,
+      "task": "miniwob.enter-text-2"
+    },
+    {
+      "seed": 3597937511,
+      "task": "miniwob.enter-text-2"
+    },
+    {
+      "seed": 590647936,
+      "task": "miniwob.enter-text-2"
+    },
+    {
+      "seed": 2902066954,
+      "task": "miniwob.enter-text-2"
+    },
+    {
+      "seed": 1464868827,
+      "task": "miniwob.enter-text-dynamic"
+    },
+    {
+      "seed": 3157729208,
+      "task": "miniwob.enter-text-dynamic"
+    },
+    {
+      "seed": 487365080,
+      "task": "miniwob.enter-text-dynamic"
+    },
+    {
+      "seed": 897955761,
+      "task": "miniwob.enter-text-dynamic"
+    },
+    {
+      "seed": 3971528854,
+      "task": "miniwob.enter-text-dynamic"
+    },
+    {
+      "seed": 2325501342,
+      "task": "miniwob.enter-time"
+    },
+    {
+      "seed": 3768143837,
+      "task": "miniwob.enter-time"
+    },
+    {
+      "seed": 2988371241,
+      "task": "miniwob.enter-time"
+    },
+    {
+      "seed": 1107850850,
+      "task": "miniwob.enter-time"
+    },
+    {
+      "seed": 981614854,
+      "task": "miniwob.enter-time"
+    },
+    {
+      "seed": 2834609915,
+      "task": "miniwob.find-greatest"
+    },
+    {
+      "seed": 751425679,
+      "task": "miniwob.find-greatest"
+    },
+    {
+      "seed": 3509942617,
+      "task": "miniwob.find-greatest"
+    },
+    {
+      "seed": 4218380911,
+      "task": "miniwob.find-greatest"
+    },
+    {
+      "seed": 2384569336,
+      "task": "miniwob.find-greatest"
+    },
+    {
+      "seed": 2218934259,
+      "task": "miniwob.find-midpoint"
+    },
+    {
+      "seed": 2274831931,
+      "task": "miniwob.find-midpoint"
+    },
+    {
+      "seed": 1120252784,
+      "task": "miniwob.find-midpoint"
+    },
+    {
+      "seed": 1038747649,
+      "task": "miniwob.find-midpoint"
+    },
+    {
+      "seed": 4278877056,
+      "task": "miniwob.find-midpoint"
+    },
+    {
+      "seed": 399873327,
+      "task": "miniwob.find-word"
+    },
+    {
+      "seed": 4146444541,
+      "task": "miniwob.find-word"
+    },
+    {
+      "seed": 3853512331,
+      "task": "miniwob.find-word"
+    },
+    {
+      "seed": 2397852100,
+      "task": "miniwob.find-word"
+    },
+    {
+      "seed": 3867266084,
+      "task": "miniwob.find-word"
+    },
+    {
+      "seed": 3790894239,
+      "task": "miniwob.focus-text"
+    },
+    {
+      "seed": 2719150074,
+      "task": "miniwob.focus-text"
+    },
+    {
+      "seed": 810490870,
+      "task": "miniwob.focus-text"
+    },
+    {
+      "seed": 1456121864,
+      "task": "miniwob.focus-text"
+    },
+    {
+      "seed": 1197743336,
+      "task": "miniwob.focus-text"
+    },
+    {
+      "seed": 1499843682,
+      "task": "miniwob.focus-text-2"
+    },
+    {
+      "seed": 3008013970,
+      "task": "miniwob.focus-text-2"
+    },
+    {
+      "seed": 3117955887,
+      "task": "miniwob.focus-text-2"
+    },
+    {
+      "seed": 3636381903,
+      "task": "miniwob.focus-text-2"
+    },
+    {
+      "seed": 3853059202,
+      "task": "miniwob.focus-text-2"
+    },
+    {
+      "seed": 3677884819,
+      "task": "miniwob.form-sequence"
+    },
+    {
+      "seed": 3810007191,
+      "task": "miniwob.form-sequence"
+    },
+    {
+      "seed": 1737349173,
+      "task": "miniwob.form-sequence"
+    },
+    {
+      "seed": 3349539959,
+      "task": "miniwob.form-sequence"
+    },
+    {
+      "seed": 3812943520,
+      "task": "miniwob.form-sequence"
+    },
+    {
+      "seed": 2757504919,
+      "task": "miniwob.form-sequence-2"
+    },
+    {
+      "seed": 3654709875,
+      "task": "miniwob.form-sequence-2"
+    },
+    {
+      "seed": 361378378,
+      "task": "miniwob.form-sequence-2"
+    },
+    {
+      "seed": 4018521712,
+      "task": "miniwob.form-sequence-2"
+    },
+    {
+      "seed": 694190023,
+      "task": "miniwob.form-sequence-2"
+    },
+    {
+      "seed": 3373012387,
+      "task": "miniwob.form-sequence-3"
+    },
+    {
+      "seed": 3859260837,
+      "task": "miniwob.form-sequence-3"
+    },
+    {
+      "seed": 2873282663,
+      "task": "miniwob.form-sequence-3"
+    },
+    {
+      "seed": 2604592979,
+      "task": "miniwob.form-sequence-3"
+    },
+    {
+      "seed": 2494030077,
+      "task": "miniwob.form-sequence-3"
+    },
+    {
+      "seed": 39501026,
+      "task": "miniwob.generate-number"
+    },
+    {
+      "seed": 1598942319,
+      "task": "miniwob.generate-number"
+    },
+    {
+      "seed": 435816957,
+      "task": "miniwob.generate-number"
+    },
+    {
+      "seed": 4037842392,
+      "task": "miniwob.generate-number"
+    },
+    {
+      "seed": 2849718370,
+      "task": "miniwob.generate-number"
+    },
+    {
+      "seed": 4181854360,
+      "task": "miniwob.grid-coordinate"
+    },
+    {
+      "seed": 21739356,
+      "task": "miniwob.grid-coordinate"
+    },
+    {
+      "seed": 1219431313,
+      "task": "miniwob.grid-coordinate"
+    },
+    {
+      "seed": 690665343,
+      "task": "miniwob.grid-coordinate"
+    },
+    {
+      "seed": 1311527789,
+      "task": "miniwob.grid-coordinate"
+    },
+    {
+      "seed": 2356793681,
+      "task": "miniwob.guess-number"
+    },
+    {
+      "seed": 2085695169,
+      "task": "miniwob.guess-number"
+    },
+    {
+      "seed": 2971667253,
+      "task": "miniwob.guess-number"
+    },
+    {
+      "seed": 1925967010,
+      "task": "miniwob.guess-number"
+    },
+    {
+      "seed": 2800152271,
+      "task": "miniwob.guess-number"
+    },
+    {
+      "seed": 4271162300,
+      "task": "miniwob.highlight-text"
+    },
+    {
+      "seed": 963229352,
+      "task": "miniwob.highlight-text"
+    },
+    {
+      "seed": 755593187,
+      "task": "miniwob.highlight-text"
+    },
+    {
+      "seed": 3058786464,
+      "task": "miniwob.highlight-text"
+    },
+    {
+      "seed": 77633091,
+      "task": "miniwob.highlight-text"
+    },
+    {
+      "seed": 1018977056,
+      "task": "miniwob.highlight-text-2"
+    },
+    {
+      "seed": 2121257357,
+      "task": "miniwob.highlight-text-2"
+    },
+    {
+      "seed": 1397581076,
+      "task": "miniwob.highlight-text-2"
+    },
+    {
+      "seed": 768037679,
+      "task": "miniwob.highlight-text-2"
+    },
+    {
+      "seed": 3206156179,
+      "task": "miniwob.highlight-text-2"
+    },
+    {
+      "seed": 1573971447,
+      "task": "miniwob.hot-cold"
+    },
+    {
+      "seed": 2790152063,
+      "task": "miniwob.hot-cold"
+    },
+    {
+      "seed": 3196188039,
+      "task": "miniwob.hot-cold"
+    },
+    {
+      "seed": 3647386758,
+      "task": "miniwob.hot-cold"
+    },
+    {
+      "seed": 3096413378,
+      "task": "miniwob.hot-cold"
+    },
+    {
+      "seed": 2824425872,
+      "task": "miniwob.identify-shape"
+    },
+    {
+      "seed": 1323111039,
+      "task": "miniwob.identify-shape"
+    },
+    {
+      "seed": 2440866848,
+      "task": "miniwob.identify-shape"
+    },
+    {
+      "seed": 2330192559,
+      "task": "miniwob.identify-shape"
+    },
+    {
+      "seed": 402330059,
+      "task": "miniwob.identify-shape"
+    },
+    {
+      "seed": 2185339834,
+      "task": "miniwob.login-user"
+    },
+    {
+      "seed": 1579327346,
+      "task": "miniwob.login-user"
+    },
+    {
+      "seed": 2733027797,
+      "task": "miniwob.login-user"
+    },
+    {
+      "seed": 1139035510,
+      "task": "miniwob.login-user"
+    },
+    {
+      "seed": 1075725333,
+      "task": "miniwob.login-user"
+    },
+    {
+      "seed": 1047927533,
+      "task": "miniwob.login-user-popup"
+    },
+    {
+      "seed": 2533475997,
+      "task": "miniwob.login-user-popup"
+    },
+    {
+      "seed": 4179048485,
+      "task": "miniwob.login-user-popup"
+    },
+    {
+      "seed": 4204312805,
+      "task": "miniwob.login-user-popup"
+    },
+    {
+      "seed": 1688341868,
+      "task": "miniwob.login-user-popup"
+    },
+    {
+      "seed": 2090541618,
+      "task": "miniwob.multi-layouts"
+    },
+    {
+      "seed": 3831310773,
+      "task": "miniwob.multi-layouts"
+    },
+    {
+      "seed": 3891664647,
+      "task": "miniwob.multi-layouts"
+    },
+    {
+      "seed": 2710719770,
+      "task": "miniwob.multi-layouts"
+    },
+    {
+      "seed": 1865709594,
+      "task": "miniwob.multi-layouts"
+    },
+    {
+      "seed": 3413688545,
+      "task": "miniwob.multi-orderings"
+    },
+    {
+      "seed": 1503575316,
+      "task": "miniwob.multi-orderings"
+    },
+    {
+      "seed": 2158809885,
+      "task": "miniwob.multi-orderings"
+    },
+    {
+      "seed": 2770697824,
+      "task": "miniwob.multi-orderings"
+    },
+    {
+      "seed": 2477783323,
+      "task": "miniwob.multi-orderings"
+    },
+    {
+      "seed": 2873006958,
+      "task": "miniwob.navigate-tree"
+    },
+    {
+      "seed": 2115347391,
+      "task": "miniwob.navigate-tree"
+    },
+    {
+      "seed": 3711571424,
+      "task": "miniwob.navigate-tree"
+    },
+    {
+      "seed": 838562244,
+      "task": "miniwob.navigate-tree"
+    },
+    {
+      "seed": 988638203,
+      "task": "miniwob.navigate-tree"
+    },
+    {
+      "seed": 3102908220,
+      "task": "miniwob.number-checkboxes"
+    },
+    {
+      "seed": 2144019247,
+      "task": "miniwob.number-checkboxes"
+    },
+    {
+      "seed": 1205908114,
+      "task": "miniwob.number-checkboxes"
+    },
+    {
+      "seed": 2456739331,
+      "task": "miniwob.number-checkboxes"
+    },
+    {
+      "seed": 104436258,
+      "task": "miniwob.number-checkboxes"
+    },
+    {
+      "seed": 3300914367,
+      "task": "miniwob.odd-or-even"
+    },
+    {
+      "seed": 2772282416,
+      "task": "miniwob.odd-or-even"
+    },
+    {
+      "seed": 187276799,
+      "task": "miniwob.odd-or-even"
+    },
+    {
+      "seed": 760684560,
+      "task": "miniwob.odd-or-even"
+    },
+    {
+      "seed": 4271561899,
+      "task": "miniwob.odd-or-even"
+    },
+    {
+      "seed": 4039238875,
+      "task": "miniwob.order-food"
+    },
+    {
+      "seed": 2018396317,
+      "task": "miniwob.order-food"
+    },
+    {
+      "seed": 4097092060,
+      "task": "miniwob.order-food"
+    },
+    {
+      "seed": 1200702509,
+      "task": "miniwob.order-food"
+    },
+    {
+      "seed": 3929312628,
+      "task": "miniwob.order-food"
+    },
+    {
+      "seed": 3794577925,
+      "task": "miniwob.phone-book"
+    },
+    {
+      "seed": 1589819490,
+      "task": "miniwob.phone-book"
+    },
+    {
+      "seed": 3211427707,
+      "task": "miniwob.phone-book"
+    },
+    {
+      "seed": 66385640,
+      "task": "miniwob.phone-book"
+    },
+    {
+      "seed": 4093412388,
+      "task": "miniwob.phone-book"
+    },
+    {
+      "seed": 3987097879,
+      "task": "miniwob.read-table"
+    },
+    {
+      "seed": 1420561756,
+      "task": "miniwob.read-table"
+    },
+    {
+      "seed": 1839036912,
+      "task": "miniwob.read-table"
+    },
+    {
+      "seed": 2374107437,
+      "task": "miniwob.read-table"
+    },
+    {
+      "seed": 4151750836,
+      "task": "miniwob.read-table"
+    },
+    {
+      "seed": 2457977438,
+      "task": "miniwob.read-table-2"
+    },
+    {
+      "seed": 4138716258,
+      "task": "miniwob.read-table-2"
+    },
+    {
+      "seed": 4210492091,
+      "task": "miniwob.read-table-2"
+    },
+    {
+      "seed": 3663647712,
+      "task": "miniwob.read-table-2"
+    },
+    {
+      "seed": 323609715,
+      "task": "miniwob.read-table-2"
+    },
+    {
+      "seed": 1264648382,
+      "task": "miniwob.resize-textarea"
+    },
+    {
+      "seed": 1312958716,
+      "task": "miniwob.resize-textarea"
+    },
+    {
+      "seed": 1653982164,
+      "task": "miniwob.resize-textarea"
+    },
+    {
+      "seed": 819956639,
+      "task": "miniwob.resize-textarea"
+    },
+    {
+      "seed": 3655604182,
+      "task": "miniwob.resize-textarea"
+    },
+    {
+      "seed": 1153090720,
+      "task": "miniwob.right-angle"
+    },
+    {
+      "seed": 1361169663,
+      "task": "miniwob.right-angle"
+    },
+    {
+      "seed": 2084261186,
+      "task": "miniwob.right-angle"
+    },
+    {
+      "seed": 727965823,
+      "task": "miniwob.right-angle"
+    },
+    {
+      "seed": 1600677905,
+      "task": "miniwob.right-angle"
+    },
+    {
+      "seed": 2391443224,
+      "task": "miniwob.scroll-text"
+    },
+    {
+      "seed": 1695186921,
+      "task": "miniwob.scroll-text"
+    },
+    {
+      "seed": 4020754142,
+      "task": "miniwob.scroll-text"
+    },
+    {
+      "seed": 3625867829,
+      "task": "miniwob.scroll-text"
+    },
+    {
+      "seed": 2989425209,
+      "task": "miniwob.scroll-text"
+    },
+    {
+      "seed": 3994391874,
+      "task": "miniwob.scroll-text-2"
+    },
+    {
+      "seed": 2448394087,
+      "task": "miniwob.scroll-text-2"
+    },
+    {
+      "seed": 302434989,
+      "task": "miniwob.scroll-text-2"
+    },
+    {
+      "seed": 417369879,
+      "task": "miniwob.scroll-text-2"
+    },
+    {
+      "seed": 897299057,
+      "task": "miniwob.scroll-text-2"
+    },
+    {
+      "seed": 2641435935,
+      "task": "miniwob.search-engine"
+    },
+    {
+      "seed": 2882539438,
+      "task": "miniwob.search-engine"
+    },
+    {
+      "seed": 4252248917,
+      "task": "miniwob.search-engine"
+    },
+    {
+      "seed": 1540376214,
+      "task": "miniwob.search-engine"
+    },
+    {
+      "seed": 601656257,
+      "task": "miniwob.search-engine"
+    },
+    {
+      "seed": 1091624574,
+      "task": "miniwob.sign-agreement"
+    },
+    {
+      "seed": 2226208922,
+      "task": "miniwob.sign-agreement"
+    },
+    {
+      "seed": 1268263401,
+      "task": "miniwob.sign-agreement"
+    },
+    {
+      "seed": 3768288641,
+      "task": "miniwob.sign-agreement"
+    },
+    {
+      "seed": 1385344985,
+      "task": "miniwob.sign-agreement"
+    },
+    {
+      "seed": 3181576976,
+      "task": "miniwob.simple-algebra"
+    },
+    {
+      "seed": 3645008999,
+      "task": "miniwob.simple-algebra"
+    },
+    {
+      "seed": 2993659808,
+      "task": "miniwob.simple-algebra"
+    },
+    {
+      "seed": 586784136,
+      "task": "miniwob.simple-algebra"
+    },
+    {
+      "seed": 3017146154,
+      "task": "miniwob.simple-algebra"
+    },
+    {
+      "seed": 3044749557,
+      "task": "miniwob.simple-arithmetic"
+    },
+    {
+      "seed": 1544002735,
+      "task": "miniwob.simple-arithmetic"
+    },
+    {
+      "seed": 2374343718,
+      "task": "miniwob.simple-arithmetic"
+    },
+    {
+      "seed": 1260967388,
+      "task": "miniwob.simple-arithmetic"
+    },
+    {
+      "seed": 1273501353,
+      "task": "miniwob.simple-arithmetic"
+    },
+    {
+      "seed": 3476179702,
+      "task": "miniwob.social-media"
+    },
+    {
+      "seed": 1802945049,
+      "task": "miniwob.social-media"
+    },
+    {
+      "seed": 3479410530,
+      "task": "miniwob.social-media"
+    },
+    {
+      "seed": 1100400433,
+      "task": "miniwob.social-media"
+    },
+    {
+      "seed": 3724047256,
+      "task": "miniwob.social-media"
+    },
+    {
+      "seed": 2626431383,
+      "task": "miniwob.social-media-all"
+    },
+    {
+      "seed": 3922338316,
+      "task": "miniwob.social-media-all"
+    },
+    {
+      "seed": 350444347,
+      "task": "miniwob.social-media-all"
+    },
+    {
+      "seed": 2196198905,
+      "task": "miniwob.social-media-all"
+    },
+    {
+      "seed": 22268806,
+      "task": "miniwob.social-media-all"
+    },
+    {
+      "seed": 2153996088,
+      "task": "miniwob.social-media-some"
+    },
+    {
+      "seed": 2696785955,
+      "task": "miniwob.social-media-some"
+    },
+    {
+      "seed": 3428651692,
+      "task": "miniwob.social-media-some"
+    },
+    {
+      "seed": 834400275,
+      "task": "miniwob.social-media-some"
+    },
+    {
+      "seed": 2791573824,
+      "task": "miniwob.social-media-some"
+    },
+    {
+      "seed": 304688903,
+      "task": "miniwob.stock-market"
+    },
+    {
+      "seed": 3014924799,
+      "task": "miniwob.stock-market"
+    },
+    {
+      "seed": 1704173549,
+      "task": "miniwob.stock-market"
+    },
+    {
+      "seed": 3417903503,
+      "task": "miniwob.stock-market"
+    },
+    {
+      "seed": 218049165,
+      "task": "miniwob.stock-market"
+    },
+    {
+      "seed": 3822543819,
+      "task": "miniwob.terminal"
+    },
+    {
+      "seed": 3807991666,
+      "task": "miniwob.terminal"
+    },
+    {
+      "seed": 1451678166,
+      "task": "miniwob.terminal"
+    },
+    {
+      "seed": 118613134,
+      "task": "miniwob.terminal"
+    },
+    {
+      "seed": 1613116507,
+      "task": "miniwob.terminal"
+    },
+    {
+      "seed": 2486205793,
+      "task": "miniwob.text-editor"
+    },
+    {
+      "seed": 403649345,
+      "task": "miniwob.text-editor"
+    },
+    {
+      "seed": 1883232031,
+      "task": "miniwob.text-editor"
+    },
+    {
+      "seed": 2483694294,
+      "task": "miniwob.text-editor"
+    },
+    {
+      "seed": 2886330302,
+      "task": "miniwob.text-editor"
+    },
+    {
+      "seed": 154370901,
+      "task": "miniwob.text-transform"
+    },
+    {
+      "seed": 1409404978,
+      "task": "miniwob.text-transform"
+    },
+    {
+      "seed": 1999728280,
+      "task": "miniwob.text-transform"
+    },
+    {
+      "seed": 665898681,
+      "task": "miniwob.text-transform"
+    },
+    {
+      "seed": 2330640958,
+      "task": "miniwob.text-transform"
+    },
+    {
+      "seed": 4216974525,
+      "task": "miniwob.tic-tac-toe"
+    },
+    {
+      "seed": 1230685308,
+      "task": "miniwob.tic-tac-toe"
+    },
+    {
+      "seed": 3603191957,
+      "task": "miniwob.tic-tac-toe"
+    },
+    {
+      "seed": 2537609529,
+      "task": "miniwob.tic-tac-toe"
+    },
+    {
+      "seed": 3695409721,
+      "task": "miniwob.tic-tac-toe"
+    },
+    {
+      "seed": 130997589,
+      "task": "miniwob.unicode-test"
+    },
+    {
+      "seed": 1074821424,
+      "task": "miniwob.unicode-test"
+    },
+    {
+      "seed": 160409267,
+      "task": "miniwob.unicode-test"
+    },
+    {
+      "seed": 166793897,
+      "task": "miniwob.unicode-test"
+    },
+    {
+      "seed": 3533042501,
+      "task": "miniwob.unicode-test"
+    },
+    {
+      "seed": 1302515470,
+      "task": "miniwob.use-autocomplete"
+    },
+    {
+      "seed": 1547007029,
+      "task": "miniwob.use-autocomplete"
+    },
+    {
+      "seed": 2306751466,
+      "task": "miniwob.use-autocomplete"
+    },
+    {
+      "seed": 545720763,
+      "task": "miniwob.use-autocomplete"
+    },
+    {
+      "seed": 1402956388,
+      "task": "miniwob.use-autocomplete"
+    },
+    {
+      "seed": 2243017696,
+      "task": "miniwob.use-autocomplete-nodelay"
+    },
+    {
+      "seed": 3555670279,
+      "task": "miniwob.use-autocomplete-nodelay"
+    },
+    {
+      "seed": 3307097140,
+      "task": "miniwob.use-autocomplete-nodelay"
+    },
+    {
+      "seed": 1166267963,
+      "task": "miniwob.use-autocomplete-nodelay"
+    },
+    {
+      "seed": 926944235,
+      "task": "miniwob.use-autocomplete-nodelay"
+    },
+    {
+      "seed": 4145725035,
+      "task": "miniwob.use-colorwheel"
+    },
+    {
+      "seed": 2675294212,
+      "task": "miniwob.use-colorwheel"
+    },
+    {
+      "seed": 1963938918,
+      "task": "miniwob.use-colorwheel"
+    },
+    {
+      "seed": 366564547,
+      "task": "miniwob.use-colorwheel"
+    },
+    {
+      "seed": 3616461573,
+      "task": "miniwob.use-colorwheel"
+    },
+    {
+      "seed": 221971308,
+      "task": "miniwob.use-colorwheel-2"
+    },
+    {
+      "seed": 834855903,
+      "task": "miniwob.use-colorwheel-2"
+    },
+    {
+      "seed": 2282150771,
+      "task": "miniwob.use-colorwheel-2"
+    },
+    {
+      "seed": 1766751581,
+      "task": "miniwob.use-colorwheel-2"
+    },
+    {
+      "seed": 2322010158,
+      "task": "miniwob.use-colorwheel-2"
+    },
+    {
+      "seed": 3004382050,
+      "task": "miniwob.use-slider"
+    },
+    {
+      "seed": 2737740598,
+      "task": "miniwob.use-slider"
+    },
+    {
+      "seed": 594221991,
+      "task": "miniwob.use-slider"
+    },
+    {
+      "seed": 3118538547,
+      "task": "miniwob.use-slider"
+    },
+    {
+      "seed": 570137231,
+      "task": "miniwob.use-slider"
+    },
+    {
+      "seed": 4191252748,
+      "task": "miniwob.use-slider-2"
+    },
+    {
+      "seed": 4164129137,
+      "task": "miniwob.use-slider-2"
+    },
+    {
+      "seed": 2217493115,
+      "task": "miniwob.use-slider-2"
+    },
+    {
+      "seed": 3069162601,
+      "task": "miniwob.use-slider-2"
+    },
+    {
+      "seed": 1387087517,
+      "task": "miniwob.use-slider-2"
+    },
+    {
+      "seed": 176383634,
+      "task": "miniwob.use-spinner"
+    },
+    {
+      "seed": 3415298704,
+      "task": "miniwob.use-spinner"
+    },
+    {
+      "seed": 1712922743,
+      "task": "miniwob.use-spinner"
+    },
+    {
+      "seed": 1163215678,
+      "task": "miniwob.use-spinner"
+    },
+    {
+      "seed": 1861957394,
+      "task": "miniwob.use-spinner"
+    },
+    {
+      "seed": 1885367899,
+      "task": "miniwob.visual-addition"
+    },
+    {
+      "seed": 3195638841,
+      "task": "miniwob.visual-addition"
+    },
+    {
+      "seed": 336967606,
+      "task": "miniwob.visual-addition"
+    },
+    {
+      "seed": 1077437785,
+      "task": "miniwob.visual-addition"
+    },
+    {
+      "seed": 108880612,
+      "task": "miniwob.visual-addition"
+    }
+  ],
+  "configuration": {
+    "full_history": true,
+    "history_k": 3,
+    "max_steps": 10,
+    "metadata": {
+      "ablation": "one persistent plan call at episode start",
+      "action_claim": "BrowserGym official miniwob_all action set",
+      "observation_claim": "AXTree + pruned HTML (AgentLab FLAGS_GPT_4o preset), no screenshot",
+      "pricing_basis": "peak rate, cache miss unless API reports cached tokens",
+      "pricing_snapshot_date": "2026-11-15"
+    },
+    "model": {
+      "api_key_env": "DEEPSEEK_API_KEY",
+      "base_url": "https://api.deepseek.com",
+      "cached_input_price_per_million": 0.006,
+      "input_price_per_million": 0.3,
+      "max_input_tokens": 40000,
+      "max_output_tokens": 2048,
+      "max_retries": 4,
+      "max_total_tokens": 1000000,
+      "model": "deepseek-flash",
+      "model_version": "DeepSeek-V4.1-Flash-1017",
+      "output_price_per_million": 1.2,
+      "provider": "deepseek",
+      "retry_initial_seconds": 2,
+      "retry_max_seconds": 30,
+      "stream": false,
+      "temperature": 0.1,
+      "thinking": "disabled",
+      "timeout_seconds": 180
+    },
+    "name": "leaderboard+planning",
+    "one_action_per_step": true,
+    "prompt_token_budget": 40000,
+    "use_ax_tree": true,
+    "use_concrete_example": true,
+    "use_html": true,
+    "use_screenshot": false,
+    "use_som": false,
+    "use_think_history": false,
+    "variants": [
+      "leaderboard",
+      "planning"
+    ]
+  },
+  "experiment": "leaderboard+planning",
+  "pending_episode_count": 625,
+  "reproducibility": {
+    "created_at": "2026-11-30T04:55:12.989972+00:00",
+    "git_commit": "cc66cd07abe0a0ae90300f7ebbf304794b1ecb55",
+    "git_dirty": false,
+    "miniwob_commit": "cc66cd07abe0a0ae90300f7ebbf304794b1ecb55",
+    "packages": {
+      "agentlab": "0.4.2",
+      "browsergym-core": "0.14.3",
+      "browsergym-miniwob": "0.14.3",
+      "openai": "1.109.1",
+      "playwright": "1.44.0",
+      "python-dotenv": "1.2.4"
+    },
+    "platform": "macOS-14.0-arm64-arm-64bit",
+    "python": "3.12.12"
+  },
+  "requested_episode_count": 625,
+  "run_id": "full_dev_2026-11-29"
+}
