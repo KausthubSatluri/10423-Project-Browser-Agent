@@ -20,9 +20,10 @@ file itself. To set its label, write "Label=path". Without a label, one is made
 from the run's experiment name, e.g. leaderboard+planning+short_history ->
 "+ Planning + Short history".
 
-Errored episodes are left out, on both sides of each pair. Cost is the logged
-input/output tokens times the prices below, without DeepSeek's caching discount
-(caching varies from run to run, so this is the fair comparison).
+Errored episodes are left out, on both sides of each pair. Cost is each episode's
+estimated_cost_usd, the same number the analyze command and RESULTS.md use; it
+includes DeepSeek's caching discount, so it varies with how much was cached. Add
+--no-cache-discount to price all input tokens at the full rate instead.
 """
 from __future__ import annotations
 
@@ -90,7 +91,14 @@ def sign_test(gained: int, lost: int) -> float:
     return min(1.0, 2 * sum(comb(m, i) for i in range(k + 1)) / 2 ** m) if m else 1.0
 
 
-def compare(label: str, run: dict, base: dict, prices: tuple[float, float]) -> dict:
+def episode_cost(row: dict, prices: tuple[float, float] | None) -> float:
+    """Estimated cost with the caching discount, or tokens x full prices when prices are given."""
+    if prices is None:
+        return row.get("estimated_cost_usd") or 0.0
+    return ((row.get("input_tokens") or 0) * prices[0] + (row.get("output_tokens") or 0) * prices[1]) / 1e6
+
+
+def compare(label: str, run: dict, base: dict, prices: tuple[float, float] | None) -> dict:
     keys = [k for k in run if k in base and run[k]["status"] != "errored" and base[k]["status"] != "errored"]
     missing = [k for k in run if k not in base]
     if missing:
@@ -102,8 +110,7 @@ def compare(label: str, run: dict, base: dict, prices: tuple[float, float]) -> d
     n = len(keys)
     mean = sum(diffs) / n
     se = math.sqrt(sum((d - mean) ** 2 for d in diffs) / (n - 1) / n) if n > 1 else 0.0
-    cost = lambda rows: sum((rows[k].get("input_tokens") or 0) * prices[0] + (rows[k].get("output_tokens") or 0) * prices[1]
-                            for k in keys) / 1e6
+    cost = lambda rows: sum(episode_cost(rows[k], prices) for k in keys)
     return {
         "label": label, "n": n, "keys": set(keys),
         "right": sum(won(run[k]) for k in keys), "base_right": sum(won(base[k]) for k in keys),
@@ -225,12 +232,16 @@ def main() -> None:
     ap.add_argument("--out", default="results/charts/vs_baseline.png", help="output PNG")
     ap.add_argument("--title", default="Accuracy and cost vs. baseline")
     ap.add_argument("--keep-order", action="store_true", help="keep the given order instead of sorting by accuracy change")
-    ap.add_argument("--input-price", type=float, default=0.30, help="USD per million input tokens (default 0.30)")
-    ap.add_argument("--output-price", type=float, default=1.20, help="USD per million output tokens (default 1.20)")
+    ap.add_argument("--no-cache-discount", action="store_true",
+                    help="price every input token at the full rate instead of using the estimated (cached) cost")
+    ap.add_argument("--input-price", type=float, default=0.30,
+                    help="USD per million input tokens, with --no-cache-discount (default 0.30)")
+    ap.add_argument("--output-price", type=float, default=1.20,
+                    help="USD per million output tokens, with --no-cache-discount (default 1.20)")
     args = ap.parse_args()
 
     base = load(find_episodes(args.baseline))
-    prices = (args.input_price, args.output_price)
+    prices = (args.input_price, args.output_price) if args.no_cache_discount else None
     sections = []
     for title, *specs in args.section:
         if not specs:
@@ -247,8 +258,7 @@ def main() -> None:
             print(f'warning: runs in "{title}" cover different episodes; each is still paired with the baseline '
                   "on its own episodes, and the header shows the baseline on all of them", file=sys.stderr)
         head = {"n": len(keys), "acc": 100 * sum(base[k]["status"] == "completed" for k in keys) / len(keys),
-                "cost": sum((base[k].get("input_tokens") or 0) * prices[0] + (base[k].get("output_tokens") or 0) * prices[1]
-                            for k in keys) / 1e6}
+                "cost": sum(episode_cost(base[k], prices) for k in keys)}
         sections.append((title, rows, head))
 
     print(f"{'run':40s} {'n':>4s} {'acc':>6s} {'change':>8s} {'95% CI':>15s} {'+/-':>9s} {'p':>7s} {'cost':>7s} {'vs base':>8s}")
