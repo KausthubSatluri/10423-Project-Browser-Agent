@@ -189,6 +189,109 @@ def filter_interactive_html(html: str) -> str:
     return soup.prettify()
 
 
+_NAME_RE = re.compile(r"^\s*(?:\[[^\]]*\]\s*)?\w+\s+'((?:[^'\\]|\\.)*)'")
+_HAS_BID_RE = re.compile(r"^\s*\[[^\]]*\]")
+# Roles that only restate text already on their parent line.
+_REDUNDANT_ROLES = {"inlinetextbox", "linebreak"}
+
+
+def _name(line: str) -> str | None:
+    match = _NAME_RE.match(line)
+    return match.group(1) if match else None
+
+
+def clean_axtree(axtree: str) -> str:
+    """Remove redundant AXTree lines without removing any information.
+
+    Used by the ``clean_page`` variant. Every node that has a bid is kept, and
+    so is every StaticText with text of its own. Dropped lines are only:
+
+    * ``InlineTextBox`` and ``LineBreak`` nodes, which repeat their parent's
+      text split at layout line breaks;
+    * ``StaticText`` (without a bid) with an empty name;
+    * ``StaticText`` (without a bid) whose text equals its parent's name,
+      e.g. the ``StaticText 'Submit'`` under ``button 'Submit'``.
+    """
+    kept: list[str] = []
+    # Stack of (indent, name) for the ancestors of the current line.
+    stack: list[tuple[int, str | None]] = []
+    for line in axtree.splitlines():
+        indent = _indent(line)
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        role = _role(line)
+        name = _name(line)
+        drop = False
+        if not _HAS_BID_RE.match(line):
+            if role in _REDUNDANT_ROLES:
+                drop = True
+            elif role == "statictext" and name is not None:
+                parent = stack[-1][1] if stack else None
+                drop = not name.strip() or (
+                    parent is not None and parent.strip() == name.strip()
+                )
+        stack.append((indent, name))
+        if not drop:
+            kept.append(line)
+    return "\n".join(kept)
+
+
+_HTML_SPACE = " \t\r\n\f"
+# Spacing inside these elements is part of the content.
+_KEEP_SPACING_TAGS = {"pre", "textarea"}
+
+
+def _keeps_spacing(node) -> bool:
+    return getattr(node, "name", None) in _KEEP_SPACING_TAGS or any(
+        parent.name in _KEEP_SPACING_TAGS for parent in node.parents
+    )
+
+
+def clean_html(html: str, axtree: str) -> str:
+    """HTML counterpart of ``clean_axtree``: the same content with less spacing.
+
+    Only two things are removed:
+
+    * indentation and line breaks around tags and text, except inside ``pre``
+      and ``textarea``. Siblings stay on separate lines, so separate texts are
+      never joined;
+    * a ``head`` that holds nothing but the page title, when the AXTree's root
+      line shows the same title.
+
+    All other elements (including empty ones, such as blocks to count, and ones
+    that aren't visible), text, attributes and bids are kept.
+    """
+    soup = BeautifulSoup(html, "html.parser")
+    lines = axtree.lstrip().splitlines()
+    title = _name(lines[0]) if lines and _role(lines[0]) == "rootwebarea" else None
+    for head in soup.find_all("head"):
+        if (
+            title
+            and [tag.name for tag in head.find_all(True)] == ["title"]
+            and head.get_text().strip() == title.strip()
+        ):
+            head.decompose()
+
+    for node in soup.find_all(string=True):
+        # Comments and other special strings are subclasses; leave them alone.
+        if type(node) is not NavigableString or _keeps_spacing(node):
+            continue
+        text = node.strip(_HTML_SPACE)
+        if text:
+            node.replace_with(NavigableString(text))
+        else:
+            node.extract()
+
+    for tag in [soup, *soup.find_all(True)]:
+        children = list(tag.children)
+        if _keeps_spacing(tag) or not any(isinstance(child, Tag) for child in children):
+            continue
+        for child in children:
+            child.insert_before(NavigableString("\n"))
+        children[-1].insert_after(NavigableString("\n"))
+    return str(soup).strip(_HTML_SPACE)
+
+
 def prompt_reduction(original: str, reduced: str) -> dict[str, float | int]:
     original_chars = len(original)
     reduced_chars = len(reduced)

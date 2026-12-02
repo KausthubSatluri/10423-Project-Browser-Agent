@@ -48,6 +48,7 @@ AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for M
 | Name | Only intended change |
 |---|---|
 | `reduced_page` | BrowserGym first removes hidden nodes, then a deterministic reducer retains interactive AXTree nodes, their bids, ancestors, direct accessible text, and nearby labels. Character and prompt-token savings are logged. |
+| `clean_page` | Shorter page with no page content removed. Drops only redundant AXTree lines: `InlineTextBox`/`LineBreak` nodes, empty `StaticText`, and `StaticText` that repeats its parent's name. There is no visibility filter. Savings are logged. |
 | `coordinates` | Replaces bid actions with BrowserGym's coordinate subset and adds real AXTree center coordinates and visibility/clickability tags. It remains text-only. |
 | `planning` | Makes one separately metered model call at episode start, stores the returned plan, and includes it in later GenericAgent action prompts. |
 | `self_check` | Makes a second separately metered call after every proposed action. The reviewer sees the goal, current observation, and proposal and must accept or return a validated replacement. |
@@ -56,6 +57,8 @@ AgentLab 0.4.2's `GenericAgentArgs.set_benchmark()` forcibly turns HTML on for M
 On the leaderboard baseline:
 
 - `reduced_page` reduces **both** the HTML and the AXTree, because the prompt shows both. A view with no actionable element is passed through unchanged. In a check of one seed per task, 6 of 125 pages had controls only in the HTML, so their AXTree was not reduced.
+- `reduced_page` keeps only controls and nearby labels, so it can also remove text the task needs (such as the equation in `simple-algebra` or the table in `read-table`). It tests controls only, not whether removing clutter helps. Use `clean_page` for that.
+- `clean_page` also shortens the HTML. It removes indentation and line breaks around tags and text (but not inside `pre` or `textarea`), and a `head` that only repeats the title on the AXTree's root line. Everything else stays, including empty and off-screen elements. It can't be combined with `reduced_page`, and `--all-combinations` still covers only the original five ablations.
 - `coordinates` keeps the official `miniwob_all` actions except `click` and `fill`, which need bids. It does not use BrowserGym's `coord` subset, which would add actions the leaderboard agent does not have (such as `mouse_drag_and_drop`). Centers are added to the HTML and AXTree, and AgentLab's instructions to use bids are replaced. (With `--base baseline`, it still uses the `coord` subset.)
 - `coordinates` also divides element positions by the page's `devicePixelRatio`. Without this, positions are doubled on Retina Macs and clicks miss. The ratio is saved with each episode.
 - The `planning` and `self_check` calls see the HTML as well as the AXTree, like the main call.

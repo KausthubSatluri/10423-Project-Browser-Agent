@@ -14,6 +14,7 @@ CONFIG_DIR = PROJECT_ROOT / "configs"
 KNOWN_VARIANTS = {
     "baseline",
     "reduced_page",
+    "clean_page",
     "coordinates",
     "planning",
     "self_check",
@@ -108,6 +109,8 @@ class ExperimentConfig:
                 "native_tools cannot be combined with planning or self_check yet; "
                 "those calls still read <action> text."
             )
+        if {"reduced_page", "clean_page"} <= set(self.variants):
+            raise ValueError("reduced_page and clean_page both change the page; choose one.")
         leaderboard = "leaderboard" in self.variants
         if not self.use_ax_tree:
             raise ValueError("All current conditions require the accessibility tree.")
@@ -177,6 +180,11 @@ def load_experiment_config(
             cfg.metadata["observation_claim"] = (
                 "AXTree + pruned HTML, both reduced to visible interactive elements "
                 "plus necessary context, no screenshot"
+            )
+        if cfg.has("clean_page"):
+            cfg.metadata["observation_claim"] = (
+                "AXTree + pruned HTML, all page content kept, without extra HTML spacing, "
+                "repeated AXTree text or a repeated page title, no screenshot"
             )
         if cfg.has("coordinates"):
             cfg.metadata["action_claim"] = (

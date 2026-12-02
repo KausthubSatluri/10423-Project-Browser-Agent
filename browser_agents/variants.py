@@ -3,6 +3,7 @@
 VARIANTS = (
     "baseline",
     "reduced_page",
+    "clean_page",
     "coordinates",
     "planning",
     "self_check",

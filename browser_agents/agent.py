@@ -26,6 +26,8 @@ from .actions import CoordinateMiniwobActionSetArgs, validate_action
 from .config import ExperimentConfig
 from .deepseek_backend import DeepSeekModelArgs
 from .observations import (
+    clean_axtree,
+    clean_html,
     filter_interactive_axtree,
     filter_interactive_html,
     prompt_reduction,
@@ -252,6 +254,13 @@ class DeepSeekGenericAgent(GenericAgent):
             if self.flags.obs.use_html:
                 html_type = self.flags.obs.html_type
                 processed[html_type] = filter_interactive_html(processed[html_type])
+            self.last_observation_stats = prompt_reduction(original, self._page_text(processed))
+        elif self.harness_config.has("clean_page"):
+            original = self._page_text(processed)
+            if self.flags.obs.use_html:
+                html_type = self.flags.obs.html_type
+                processed[html_type] = clean_html(processed[html_type], processed["axtree_txt"])
+            processed["axtree_txt"] = clean_axtree(processed["axtree_txt"])
             self.last_observation_stats = prompt_reduction(original, self._page_text(processed))
         return processed
 
