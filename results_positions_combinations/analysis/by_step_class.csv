@@ -1,0 +1,3 @@
+completed,cost_per_success_usd,errored,evaluated,experiment,failed,mean_input_tokens,mean_output_tokens,mean_steps,median_steps,step_class,success_ci95_high,success_ci95_low,success_rate,success_standard_error,successes,total_estimated_cost_usd,total_records
+111,0.005169247783783784,0,131,leaderboard+planning+short_history+positions_boxes,20,14399.099236641221,493.85496183206106,3.8931297709923665,2,unknown,0.8989425955439059,0.775923321205821,0.8473282442748091,0.03142458447428566,111,0.573786504,131
+484,0.004189129438016528,0,625,leaderboard+planning+short_history+positions_shapes,141,12397.9984,464.7008,4.1888,3,unknown,0.80543580330837,0.7400115716744555,0.7744,0.01671907365854939,484,2.0275386479999997,625
