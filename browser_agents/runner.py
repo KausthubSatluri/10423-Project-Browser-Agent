@@ -23,6 +23,9 @@ from .logging_utils import (
     to_jsonable,
     write_csv,
 )
+from .page_state import read_page_state
+from .pointer import Pointer
+from .positions import read_positions
 
 
 @dataclass(frozen=True)
@@ -127,7 +130,7 @@ def run_episode(
     total_reward = 0.0
     parser_failures = 0
     browser_errors = 0
-    # Only coordinates shows element positions, so only it reads the ratio.
+    # Only coordinates and --positions show element positions, so only they read the ratio.
     device_pixel_ratio = None
 
     try:
@@ -145,9 +148,16 @@ def run_episode(
             exp_dir=artifacts_dir,
         )
         raw_obs, reset_info = env.reset(seed=spec.seed)
-        if config.has("coordinates"):
+        if config.has("coordinates") or config.show_positions != "off":
             device_pixel_ratio = _device_pixel_ratio(env)
             normalize_bboxes(raw_obs, device_pixel_ratio)
+        if config.show_page_state:
+            raw_obs["page_state"] = read_page_state(env.unwrapped.page)
+        if config.show_positions != "off":
+            raw_obs["positions"] = read_positions(env.unwrapped.page, config.show_positions)
+        pointer = Pointer() if config.show_pointer else None
+        if pointer:
+            raw_obs["pointer"] = pointer.text()
         obs = agent.obs_preprocessor(raw_obs)
         terminated = truncated = False
 
@@ -175,6 +185,15 @@ def run_episode(
                 total_reward += float(reward)
                 if device_pixel_ratio is not None:
                     normalize_bboxes(next_raw_obs, device_pixel_ratio)
+                if config.show_page_state:
+                    next_raw_obs["page_state"] = read_page_state(env.unwrapped.page)
+                if config.show_positions != "off":
+                    next_raw_obs["positions"] = read_positions(
+                        env.unwrapped.page, config.show_positions
+                    )
+                if pointer:
+                    pointer.update(action, next_raw_obs.get("last_action_error") or "")
+                    next_raw_obs["pointer"] = pointer.text()
                 next_obs = agent.obs_preprocessor(next_raw_obs)
                 if next_obs.get("last_action_error"):
                     browser_errors += 1
@@ -201,6 +220,11 @@ def run_episode(
                 "terminated": terminated,
                 "truncated": truncated,
                 "browser_error": next_obs.get("last_action_error", ""),
+                # Whether this action left the page text unchanged (None if no action ran).
+                "page_unchanged": next_obs.get("page_unchanged") if action is not None else None,
+                "change_note": extra.get("change_note"),
+                # Page state after this action (None unless --page-state is on).
+                "page_state": next_obs.get("page_state"),
                 "task_info": env_info.get("task_info", {}),
                 "model_calls": model_calls,
                 "stats": stats,

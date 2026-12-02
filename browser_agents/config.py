@@ -94,6 +94,16 @@ class ExperimentConfig:
     # Only consulted by the leaderboard preset (its default is False); the
     # other conditions already show past reasoning.
     use_think_history: bool = False
+    # Tell the model when its actions leave the page text unchanged:
+    # "off", "history" (a note under each such action in the history) or
+    # "prominent" (a counted note under the goal, before the page).
+    change_note: str = "off"
+    # Show the selected text and scroll positions, which the HTML and AXTree omit.
+    show_page_state: bool = False
+    # --positions: "boxes" or "shapes" (see positions.py); the action list never changes.
+    show_positions: str = "off"
+    # --pointer: where the mouse is and whether a button is held (see pointer.py).
+    show_pointer: bool = False
     metadata: dict[str, Any] = field(default_factory=dict)
 
     def has(self, variant: str) -> bool:
@@ -117,6 +127,16 @@ class ExperimentConfig:
             )
         if self.use_screenshot or self.use_som:
             raise ValueError("The text-only experiments must not enable screenshots or SoM.")
+        if self.show_positions not in ("off", "boxes", "shapes"):
+            raise ValueError("show_positions must be 'off', 'boxes' or 'shapes'")
+        if self.show_positions != "off" and (
+            not self.has("leaderboard") or self.has("coordinates") or self.has("reduced_page")
+        ):
+            raise ValueError(
+                "positions needs the leaderboard setup, without coordinates or reduced_page"
+            )
+        if self.change_note not in ("off", "history", "prominent"):
+            raise ValueError("change_note must be 'off', 'history' or 'prominent'")
         if self.history_k < 1:
             raise ValueError("history_k must be at least 1")
         if self.max_steps < 1:
