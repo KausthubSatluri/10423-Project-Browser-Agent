@@ -119,6 +119,103 @@ class _HarnessMainPrompt(MainPrompt):
 generic_agent.MainPrompt = _HarnessMainPrompt
 
 
+# --change-note: shown in the history under an action that left the page text
+# identical and raised no error. Scroll position and text selection are not in
+# the HTML or AXTree, so an action that changed only those also looks unchanged.
+CHANGE_NOTE = (
+    "Note: the page text did not change after this action. Some effects, like "
+    "scrolling inside a box or selecting text, are not shown here."
+)
+
+_agentlab_history_step = dp.HistoryStep
+
+
+class _HarnessHistoryStep(_agentlab_history_step):
+    """Add the change note to a history step when its observation carries one.
+
+    Only --change-note runs put a note on observations, so every other
+    condition renders exactly as AgentLab's own HistoryStep.
+    """
+
+    def __init__(self, previous_obs, current_obs, *args, **kwargs):
+        super().__init__(previous_obs, current_obs, *args, **kwargs)
+        self.change_note = current_obs.get("change_note", "")
+
+    @property
+    def _prompt(self) -> str:
+        prompt = super()._prompt
+        if self.change_note:
+            prompt += f"\n{self.change_note}\n"
+        return prompt
+
+
+dp.HistoryStep = _HarnessHistoryStep
+
+
+_agentlab_observation = dp.Observation
+
+
+class _HarnessObservation(_agentlab_observation):
+    """Add a "Page state" section after the focused element (--page-state only)."""
+
+    def __init__(self, obs, flags) -> None:
+        super().__init__(obs, flags)
+        positions = obs.get("positions")
+        if positions:
+            # Boxes are measured from the visible area, so they change on scroll.
+            self.ax_tree._prompt = _swap(
+                self.ax_tree._prompt,
+                "are relative to the top left corner of the page.",
+                "are relative to the top left corner of the visible area.",
+            )
+            self.focused_element._prompt += f"\n## Mouse positions:\n{positions}\n"
+        pointer = obs.get("pointer")
+        if pointer:
+            self.focused_element._prompt += f"\n## Mouse pointer:\n{pointer}\n"
+        page_state = obs.get("page_state")
+        if page_state:
+            self.focused_element._prompt += f"\n## Page state:\n{page_state}\n"
+
+
+dp.Observation = _HarnessObservation
+
+
+# --change-note prominent: actions that can work without changing the page text.
+BLIND_SPOT_ACTIONS = ("scroll", "keyboard_press")
+
+
+def prominent_change_note(unchanged_run: list[str]) -> str:
+    """Note shown under the goal, before the page, while actions keep doing nothing."""
+    if not unchanged_run:
+        return ""
+    if len(unchanged_run) == 1:
+        return (
+            f"Note: your recent action {unchanged_run[-1]} did not change the page text. "
+            "If it was meant to change something, do not repeat it: try a different "
+            "element or a different kind of action."
+        )
+    shown = ", ".join(unchanged_run[-3:])
+    more = ", ..." if len(unchanged_run) > 3 else ""
+    return (
+        f"Note: your {len(unchanged_run)} recent actions ({shown}{more}) did not change the "
+        "page text. Repeating them will not help: try a different element or a "
+        "different kind of action."
+    )
+
+
+def page_signature(obs: dict, obs_flags) -> tuple:
+    """The page parts the prompt shows: HTML (when on), AXTree, focused element
+    and, with --page-state, the page state."""
+    html = obs.get(obs_flags.html_type) if obs_flags.use_html else None
+    return (
+        html,
+        obs.get("axtree_txt"),
+        obs.get("focused_element_bid"),
+        obs.get("page_state"),
+        obs.get("positions"),
+    )
+
+
 def _goal_text(goal_object: Any) -> str:
     if isinstance(goal_object, str):
         return goal_object
@@ -147,6 +244,8 @@ def make_prompt_flags(config: ExperimentConfig) -> GenericPromptFlags:
         # flags apply to both the HTML and the AXTree.
         if config.has("coordinates"):
             flags.obs.extract_coords = "center"
+        elif config.show_positions != "off":
+            flags.obs.extract_coords = "box"
         if config.has("reduced_page"):
             flags.obs.filter_visible_elements_only = True
         if config.has("native_tools"):
@@ -241,6 +340,8 @@ class DeepSeekGenericAgent(GenericAgent):
         )
         self._base_extra_instructions = self.flags.extra_instructions
         self.last_observation_stats: dict[str, Any] = {}
+        self._last_page_signature: tuple | None = None
+        self._unchanged_run: list[str] = []
         self.tools = build_tools(self.action_set) if config.has("native_tools") else None
 
     def obs_preprocessor(self, obs: dict) -> dict:
@@ -253,6 +354,19 @@ class DeepSeekGenericAgent(GenericAgent):
                 html_type = self.flags.obs.html_type
                 processed[html_type] = filter_interactive_html(processed[html_type])
             self.last_observation_stats = prompt_reduction(original, self._page_text(processed))
+        # Compare with the previous observation of this episode. Always logged;
+        # only shown to the model with --change-note.
+        signature = page_signature(processed, self.flags.obs)
+        unchanged = (
+            self._last_page_signature is not None
+            and signature == self._last_page_signature
+            and not processed.get("last_action_error")
+        )
+        self._last_page_signature = signature
+        processed["page_unchanged"] = unchanged
+        processed["change_note"] = (
+            CHANGE_NOTE if unchanged and self.harness_config.change_note == "history" else ""
+        )
         return processed
 
     def _page_text(self, obs: dict) -> str:
@@ -343,6 +457,22 @@ class DeepSeekGenericAgent(GenericAgent):
         stats["review_parser_failures"] = max(0, stats["review_api_calls"] - 1)
         return final, accepted, messages, stats
 
+    def _prominent_change_note(self, obs: dict) -> str:
+        """--change-note prominent: track actions in a row that left the page unchanged.
+
+        Scroll and key presses can work without changing the page text (scroll
+        position and the text cursor are not in the observation), so when they
+        look unchanged they neither count nor reset the run.
+        """
+        if self.harness_config.change_note != "prominent" or not self.actions:
+            return ""
+        last = self.actions[-1] or ""
+        if not obs.get("page_unchanged"):
+            self._unchanged_run = []
+        elif last.split("(")[0].strip() not in BLIND_SPOT_ACTIONS:
+            self._unchanged_run.append(last)
+        return prominent_change_note(self._unchanged_run)
+
     def get_action(self, obs):
         self._truncate_history()
         planning_messages = None
@@ -350,14 +480,18 @@ class DeepSeekGenericAgent(GenericAgent):
         if self.harness_config.has("planning") and self.plan == "No plan yet":
             self.plan, planning_messages, planning_stats = self._make_initial_plan(obs)
 
+        extra_parts = [self._base_extra_instructions]
         if self.harness_config.has("planning"):
-            plan_instruction = (
+            extra_parts.append(
                 "Follow this persistent episode plan while choosing only the next action. "
                 f"Do not rewrite the plan in your response.\n{self.plan}"
             )
-            self.flags.extra_instructions = "\n".join(
-                x for x in [self._base_extra_instructions, plan_instruction] if x
-            )
+        change_note = self._prominent_change_note(obs)
+        if change_note:
+            extra_parts.append(change_note)
+        self.flags.extra_instructions = (
+            "\n".join(x for x in extra_parts if x) or self._base_extra_instructions
+        )
 
         if self.harness_config.has("native_tools"):
             proposed, info = self._get_action_native(obs)
@@ -369,6 +503,7 @@ class DeepSeekGenericAgent(GenericAgent):
             info.extra_info = {}
         extra = info.extra_info
         extra["harness_config"] = self.harness_config.to_dict()
+        extra["change_note"] = change_note
         extra["proposed_action"] = proposed
         if planning_messages is not None:
             extra["planning_messages"] = planning_messages
@@ -489,6 +624,8 @@ class DeepSeekGenericAgent(GenericAgent):
         if hasattr(self, "flags"):
             self.flags.extra_instructions = getattr(self, "_base_extra_instructions", None)
         self.last_observation_stats = {}
+        self._last_page_signature = None
+        self._unchanged_run = []
 
 
 def make_agent(config: ExperimentConfig, benchmark=None) -> DeepSeekGenericAgent:
