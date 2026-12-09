@@ -189,6 +189,57 @@ def filter_interactive_html(html: str) -> str:
     return soup.prettify()
 
 
+_NAME_RE = re.compile(r"^\s*(?:\[[^\]]*\]\s*)?\w+\s+'((?:[^'\\]|\\.)*)'")
+_HAS_BID_RE = re.compile(r"^\s*\[[^\]]*\]")
+# Roles that only restate text already on their parent line.
+_REDUNDANT_ROLES = {"inlinetextbox", "linebreak"}
+
+
+def _name(line: str) -> str | None:
+    match = _NAME_RE.match(line)
+    return match.group(1) if match else None
+
+
+def clean_axtree(axtree: str) -> str:
+    """Remove redundant AXTree lines without removing any information.
+
+    Used by the ``clean_page`` variant. Every node that has a bid is kept, and
+    so is every StaticText with text of its own. Dropped lines are only:
+
+    * ``InlineTextBox`` and ``LineBreak`` nodes, which repeat their parent's
+      text split at layout line breaks;
+    * ``StaticText`` with an empty name;
+    * ``StaticText`` (without a bid) whose text equals its parent's name,
+      e.g. the ``StaticText 'Submit'`` under ``button 'Submit'``.
+
+    The input is otherwise unchanged: no visibility filtering, no new tags.
+    """
+    lines = axtree.splitlines()
+    kept: list[str] = []
+    # Stack of (indent, name) for the ancestors of the current line.
+    stack: list[tuple[int, str | None]] = []
+    for line in lines:
+        indent = _indent(line)
+        while stack and stack[-1][0] >= indent:
+            stack.pop()
+        role = _role(line)
+        name = _name(line)
+        has_bid = _HAS_BID_RE.match(line) is not None
+        drop = False
+        if not has_bid:
+            if role in _REDUNDANT_ROLES:
+                drop = True
+            elif role == "statictext":
+                if not name or not name.strip():
+                    drop = True
+                elif stack and stack[-1][1] is not None and stack[-1][1].strip() == name.strip():
+                    drop = True
+        stack.append((indent, name))
+        if not drop:
+            kept.append(line)
+    return "\n".join(kept)
+
+
 def prompt_reduction(original: str, reduced: str) -> dict[str, float | int]:
     original_chars = len(original)
     reduced_chars = len(reduced)

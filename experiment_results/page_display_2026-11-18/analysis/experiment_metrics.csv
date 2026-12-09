@@ -1,0 +1,3 @@
+completed,cost_per_success_usd,errored,evaluated,experiment,failed,mean_input_tokens,mean_output_tokens,mean_steps,median_steps,success_ci95_high,success_ci95_low,success_rate,success_standard_error,successes,total_estimated_cost_usd,total_records
+320,0.00738341458125,0,625,clean_page,305,11804.664,843.896,5.3664,4,0.5509955839291053,0.4728577998164994,0.512,0.019994239170321036,320,2.362692666,625
+244,0.01056204218852459,0,625,reduced_page,381,13550.5072,810.5072,6.24,8,0.4292050760243519,0.35293401909912614,0.3904,0.01951359895047554,244,2.577138294,625

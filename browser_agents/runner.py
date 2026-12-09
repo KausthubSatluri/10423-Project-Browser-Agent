@@ -93,12 +93,12 @@ def normalize_bboxes(raw_obs: dict[str, Any], device_pixel_ratio: float) -> dict
     """Convert element boxes from device pixels to CSS pixels.
 
     Chromium's DOM snapshot reports layout bounds in device pixels, so on a
-    HiDPI display (e.g. a Retina Mac, devicePixelRatio=2) every ``center``
-    would be twice what ``mouse_click`` expects and coordinate clicks would
-    miss. Dividing by the page's devicePixelRatio makes the coordinates
-    identical across machines. A no-op when the ratio is 1.
+    HiDPI display (e.g. a Retina Mac, devicePixelRatio=2) every AXTree
+    ``center`` would be twice what ``mouse_click`` expects and coordinate
+    clicks would miss. Dividing by the page's devicePixelRatio makes the
+    coordinates identical across machines. A no-op when the ratio is 1.
     """
-    if device_pixel_ratio == 1:
+    if not device_pixel_ratio or device_pixel_ratio == 1:
         return raw_obs
     for props in (raw_obs.get("extra_element_properties") or {}).values():
         bbox = props.get("bbox") if isinstance(props, dict) else None
@@ -108,7 +108,10 @@ def normalize_bboxes(raw_obs: dict[str, Any], device_pixel_ratio: float) -> dict
 
 
 def _device_pixel_ratio(env: Any) -> float:
-    return float(env.unwrapped.page.evaluate("window.devicePixelRatio") or 1.0)
+    try:
+        return float(env.unwrapped.page.evaluate("window.devicePixelRatio") or 1.0)
+    except Exception:  # noqa: BLE001 - never fail an episode over this
+        return 1.0
 
 
 def run_episode(
@@ -134,6 +137,7 @@ def run_episode(
     device_pixel_ratio = None
 
     try:
+        device_pixel_ratio = 1.0
         agent = make_agent(config, benchmark=benchmark)
         agent.reset(seed=spec.seed)
         env_args = EnvArgs(
