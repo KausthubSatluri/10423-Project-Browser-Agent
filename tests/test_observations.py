@@ -1,6 +1,6 @@
 import unittest
 
-from browser_agents.observations import filter_interactive_axtree, prompt_reduction
+from browser_agents.observations import clean_axtree, filter_interactive_axtree, prompt_reduction
 
 
 class ObservationTests(unittest.TestCase):
@@ -52,6 +52,31 @@ class ObservationTests(unittest.TestCase):
     def test_page_without_controls_is_returned_unchanged(self):
         source = "RootWebArea 'Daily Calendar Task'\n\tStaticText '12am'\n\tStaticText 'Meeting'"
         self.assertEqual(filter_interactive_axtree(source), source)
+
+    def test_clean_page_drops_only_redundant_lines(self):
+        source = (
+            "RootWebArea 'Find Word Task', focused\n"
+            "\t[13] paragraph ''\n"
+            "\t\tStaticText 'Sem eu vivamus velit'\n"
+            "\t\t\tInlineTextBox 'Sem eu'\n"
+            "\t\t\tInlineTextBox 'vivamus velit'\n"
+            "\t\tStaticText ''\n"
+            "\t[14] textbox ''\n"
+            "\t[15] button 'Submit'\n"
+            "\t\tStaticText 'Submit'\n"
+            "\t\t\tInlineTextBox 'Submit'\n"
+            "\t[19] image ''"
+        )
+        result = clean_axtree(source)
+        self.assertEqual(
+            result,
+            "RootWebArea 'Find Word Task', focused\n"
+            "\t[13] paragraph ''\n"
+            "\t\tStaticText 'Sem eu vivamus velit'\n"
+            "\t[14] textbox ''\n"
+            "\t[15] button 'Submit'\n"
+            "\t[19] image ''",
+        )
 
 
 if __name__ == "__main__":

@@ -26,6 +26,7 @@ from .actions import CoordinateMiniwobActionSetArgs, validate_action
 from .config import ExperimentConfig
 from .deepseek_backend import DeepSeekModelArgs
 from .observations import (
+    clean_axtree,
     filter_interactive_axtree,
     filter_interactive_html,
     prompt_reduction,
@@ -347,12 +348,15 @@ class DeepSeekGenericAgent(GenericAgent):
     def obs_preprocessor(self, obs: dict) -> dict:
         processed = super().obs_preprocessor(obs)
         self.last_observation_stats = {}
-        if self.harness_config.has("reduced_page"):
+        if self.harness_config.has("reduced_page") or self.harness_config.has("clean_page"):
             original = self._page_text(processed)
-            processed["axtree_txt"] = filter_interactive_axtree(processed["axtree_txt"])
-            if self.flags.obs.use_html:
-                html_type = self.flags.obs.html_type
-                processed[html_type] = filter_interactive_html(processed[html_type])
+            if self.harness_config.has("reduced_page"):
+                processed["axtree_txt"] = filter_interactive_axtree(processed["axtree_txt"])
+                if self.flags.obs.use_html:
+                    html_type = self.flags.obs.html_type
+                    processed[html_type] = filter_interactive_html(processed[html_type])
+            if self.harness_config.has("clean_page"):
+                processed["axtree_txt"] = clean_axtree(processed["axtree_txt"])
             self.last_observation_stats = prompt_reduction(original, self._page_text(processed))
         # Compare with the previous observation of this episode. Always logged;
         # only shown to the model with --change-note.

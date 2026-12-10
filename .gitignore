@@ -9,6 +9,8 @@ __pycache__/
 # Experiment outputs
 results/
 agentlab_results/
+results_smoke/
+results_subset/
 
 # OS
 .DS_Store
